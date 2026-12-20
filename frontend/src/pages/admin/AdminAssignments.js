@@ -25,21 +25,34 @@ const modalGlass = {
 /* ── Custom Dropdown ── */
 function CustomSelect({ value, onChange, options, placeholder = '— Select —', accent = '#2dd4bf' }) {
   const [open, setOpen] = useState(false);
-  const [openUp, setOpenUp] = useState(false);
+  const [dropStyle, setDropStyle] = useState({});
   const ref = useRef(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
-    const h = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const h = e => {
+      if (ref.current && !ref.current.contains(e.target) &&
+          listRef.current && !listRef.current.contains(e.target)) setOpen(false);
+    };
     document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
+    document.addEventListener('touchstart', h);
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h); };
   }, []);
 
   const toggle = () => {
     if (!open && ref.current) {
       const rect = ref.current.getBoundingClientRect();
       const spaceBelow = window.innerHeight - rect.bottom;
-      // if less than 220px below, open upward
-      setOpenUp(spaceBelow < 220);
+      const openUp = spaceBelow < 240;
+      setDropStyle({
+        position: 'fixed',
+        left: rect.left,
+        width: rect.width,
+        zIndex: 9999,
+        ...(openUp
+          ? { bottom: window.innerHeight - rect.top + 4 }
+          : { top: rect.bottom + 4 }),
+      });
     }
     setOpen(o => !o);
   };
@@ -54,7 +67,7 @@ function CustomSelect({ value, onChange, options, placeholder = '— Select —'
         className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm"
         style={{
           background: 'rgba(255,255,255,0.06)',
-          border: open ? `1px solid ${accent}60` : '1px solid rgba(255,255,255,0.12)',
+          border: open ? `1px solid ${accent}80` : '1px solid rgba(255,255,255,0.12)',
           boxShadow: open ? `0 0 0 3px ${accent}18` : 'none',
           color: selected ? '#fff' : '#64748b',
           transition: 'all 0.15s',
@@ -63,25 +76,24 @@ function CustomSelect({ value, onChange, options, placeholder = '— Select —'
       >
         <div className="flex items-center gap-2 min-w-0">
           {selected?.icon && <span className="flex-shrink-0">{selected.icon}</span>}
-          <span className="truncate">{selected ? selected.label : placeholder}</span>
+          <span className="truncate text-left">{selected ? selected.label : placeholder}</span>
         </div>
-        <ChevronDown size={14} className={`flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} style={{ color: '#64748b' }} />
+        <ChevronDown size={14} className="flex-shrink-0 transition-transform duration-200"
+          style={{ color: '#64748b', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
 
       {open && (
-        <div
-          className="absolute left-0 right-0 z-[200] rounded-xl overflow-hidden"
-          style={{
-            ...(openUp ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }),
-            background: 'rgba(8,14,28,0.99)',
-            border: `1px solid ${accent}30`,
-            boxShadow: openUp
-              ? '0 -16px 48px rgba(0,0,0,0.85)'
-              : '0 16px 48px rgba(0,0,0,0.85)',
-            backdropFilter: 'blur(48px)',
-          }}
-        >
-          <div className="overflow-y-auto max-h-48" style={{ scrollbarWidth: 'thin' }}>
+        <div ref={listRef} style={{
+          ...dropStyle,
+          background: 'rgba(8,14,28,0.99)',
+          border: `1px solid ${accent}40`,
+          borderRadius: '14px',
+          overflow: 'hidden',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.85)',
+          backdropFilter: 'blur(48px)',
+          WebkitBackdropFilter: 'blur(48px)',
+        }}>
+          <div className="overflow-y-auto" style={{ maxHeight: '220px', scrollbarWidth: 'thin' }}>
             {options.map(opt => {
               const isSel = opt.value === value;
               return (
@@ -89,17 +101,18 @@ function CustomSelect({ value, onChange, options, placeholder = '— Select —'
                   key={opt.value}
                   type="button"
                   onClick={() => { onChange(opt.value); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm"
                   style={{
-                    background: isSel ? `${accent}15` : 'transparent',
+                    background: isSel ? `${accent}18` : 'transparent',
                     borderLeft: isSel ? `2px solid ${accent}` : '2px solid transparent',
                     borderBottom: '1px solid rgba(255,255,255,0.04)',
                     color: isSel ? accent : '#cbd5e1',
                     WebkitTapHighlightColor: 'transparent',
+                    textAlign: 'left',
                   }}
                 >
                   {opt.icon && <span className="flex-shrink-0">{opt.icon}</span>}
-                  <span className="flex-1 text-left truncate">{opt.label}</span>
+                  <span className="flex-1 truncate">{opt.label}</span>
                   {isSel && <Check size={12} style={{ color: accent, flexShrink: 0 }} />}
                 </button>
               );
@@ -269,8 +282,14 @@ export default function AdminAssignments() {
                       </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 mt-2 pl-13">
+                  <div className="flex items-center gap-3 mt-2">
                     <span className="text-[10px] text-slate-600">By {rn(a.assignedBy?.name)} · {new Date(a.assignedAt).toLocaleDateString('en-IN')}</span>
+                    {a.settlementAccessId && (
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                        style={{ background: 'rgba(245,158,11,0.12)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.22)' }}>
+                        🧮 {rn(a.settlementAccessId?.name)}
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -283,8 +302,9 @@ export default function AdminAssignments() {
                   <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                     <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Month</th>
                     <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Manager</th>
-                    <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Assigned By</th>
-                    <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Date</th>
+                    <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Settlement Access</th>
+                    <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">Assigned By</th>
+                    <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">Date</th>
                     <th className="text-right py-2.5 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
                   </tr>
                 </thead>
@@ -312,8 +332,21 @@ export default function AdminAssignments() {
                           <span className="text-white font-medium">{rn(a.managerId?.name)}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-slate-400">{rn(a.assignedBy?.name)}</td>
-                      <td className="py-3 px-4 text-slate-400">{new Date(a.assignedAt).toLocaleDateString('en-IN')}</td>
+                      <td className="py-3 px-4 hidden lg:table-cell">
+                        {a.settlementAccessId ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold flex-shrink-0"
+                              style={{ background: 'rgba(245,158,11,0.15)', color: '#fbbf24' }}>
+                              {rn(a.settlementAccessId?.name)?.[0]?.toUpperCase()}
+                            </div>
+                            <span className="text-amber-300 text-xs font-medium">{rn(a.settlementAccessId?.name)}</span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-600 text-xs">Manager only</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-slate-400 hidden md:table-cell">{rn(a.assignedBy?.name)}</td>
+                      <td className="py-3 px-4 text-slate-400 hidden md:table-cell">{new Date(a.assignedAt).toLocaleDateString('en-IN')}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center justify-end gap-1.5">
                           <button onClick={() => openEdit(a)}
