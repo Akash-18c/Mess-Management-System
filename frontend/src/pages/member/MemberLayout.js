@@ -146,7 +146,7 @@ export default function MemberLayout() {
           scrolled={scrolled}
         />
 
-        <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'#000' }}>
+        <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'transparent' }}>
           <GlassClearFilter />
           <div className="p-4 lg:p-6" style={{ paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
             <BirthdayBanner />
