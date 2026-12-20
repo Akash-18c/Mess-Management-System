@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { ChevronDown, Calendar, RefreshCw, CheckCircle2, Circle, TrendingUp, ArrowDownLeft, Wallet, Users } from 'lucide-react';
+import { ChevronDown, Calendar, RefreshCw, CheckCircle2, Circle, TrendingUp, ArrowDownLeft, Wallet, Users, Zap } from 'lucide-react';
 import api from '../../api';
 import useAuthStore from '../../store/authStore';
+import toast from 'react-hot-toast';
 
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
@@ -12,6 +13,26 @@ const glass = {
   border: '1px solid rgba(255,255,255,0.09)',
   boxShadow: '0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.07)',
 };
+
+function Skeleton({ h = 'h-4', w = 'w-full', rounded = 'rounded-lg' }) {
+  return (
+    <div
+      className={`${h} ${w} ${rounded} animate-pulse`}
+      style={{ background: 'rgba(255,255,255,0.07)' }}
+    />
+  );
+}
+
+function SkeletonCard() {
+  return (
+    <div className="rounded-2xl p-4 space-y-3" style={glass}>
+      <Skeleton h="h-3" w="w-24" />
+      <Skeleton h="h-4" />
+      <Skeleton h="h-4" />
+      <Skeleton h="h-5" w="w-1/2" />
+    </div>
+  );
+}
 
 function LineRow({ label, value, color }) {
   return (
@@ -33,15 +54,17 @@ function TotalRow({ label, value, color, bg }) {
 
 export default function MemberSettlement() {
   const { user } = useAuthStore();
-  const [months,   setMonths]   = useState([]);
-  const [month,    setMonth]    = useState(null);
-  const [year,     setYear]     = useState(null);
-  const [data,     setData]     = useState(null);
-  const [loading,  setLoading]  = useState(false);
-  const [toggling, setToggling] = useState({});
-  const [dropOpen, setDropOpen] = useState(false);
+  const [months,     setMonths]     = useState([]);
+  const [month,      setMonth]      = useState(null);
+  const [year,       setYear]       = useState(null);
+  const [data,       setData]       = useState(null);
+  const [loading,    setLoading]    = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [toggling,   setToggling]   = useState({});
+  const [dropOpen,   setDropOpen]   = useState(false);
   const dropRef = useRef(null);
 
+  /* fetch allowed months */
   useEffect(() => {
     if (!user?.id) return;
     api.get('/member/settlement-months')
@@ -49,10 +72,12 @@ export default function MemberSettlement() {
         const list = r.data.months || [];
         setMonths(list);
         if (list.length > 0) { setMonth(list[0].month); setYear(list[0].year); }
+        else setLoading(false);
       })
-      .catch(() => {});
+      .catch(() => setLoading(false));
   }, [user?.id]);
 
+  /* close dropdown on outside tap */
   useEffect(() => {
     const h = (e) => { if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false); };
     document.addEventListener('mousedown', h);
@@ -60,6 +85,7 @@ export default function MemberSettlement() {
     return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h); };
   }, []);
 
+  /* auto-fetch settlement data whenever month/year changes */
   const load = useCallback(() => {
     if (!month || !year) return;
     setLoading(true);
@@ -71,6 +97,22 @@ export default function MemberSettlement() {
 
   useEffect(() => { load(); }, [load]);
 
+  /* generate bills then reload settlement */
+  const generate = async () => {
+    if (!month || !year) return;
+    setGenerating(true);
+    try {
+      await api.post(`/bills/generate/${month}/${year}`);
+      toast.success('Bills generated!');
+      load();
+    } catch (e) {
+      toast.error(e?.response?.data?.message || 'Failed to generate');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  /* optimistic toggle */
   const toggleCheck = async (memberId, currentPaid, type) => {
     const key = memberId.toString();
     if (toggling[key]) return;
@@ -93,14 +135,15 @@ export default function MemberSettlement() {
     }
   };
 
-  if (months.length === 0) return (
+  const selectedLabel = month && year ? `${MONTHS_FULL[month - 1]} ${year}` : '';
+
+  /* ── no access ── */
+  if (!loading && months.length === 0) return (
     <div className="rounded-2xl py-14 flex flex-col items-center gap-2" style={glass}>
-      <p className="text-slate-400 text-sm font-semibold">No settlement data</p>
-      <p className="text-slate-600 text-xs">No months found where you were manager</p>
+      <p className="text-slate-400 text-sm font-semibold">No settlement access</p>
+      <p className="text-slate-600 text-xs">Only ex-managers or admin-granted members can view this</p>
     </div>
   );
-
-  const selectedLabel = month && year ? `${MONTHS_FULL[month - 1]} ${year}` : '';
 
   return (
     <div className="space-y-3">
@@ -109,22 +152,40 @@ export default function MemberSettlement() {
       <div className="rounded-2xl px-4 py-3.5 flex items-center justify-between" style={glass}>
         <div>
           <p className="text-base font-bold text-white leading-tight tracking-tight">My Settlement</p>
-          <p className="text-[10px] mt-0.5 font-medium" style={{ color: 'rgba(255,255,255,0.35)' }}>Your managed months</p>
+          <p className="text-[10px] mt-0.5 font-medium" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            {selectedLabel || 'Loading...'}
+          </p>
         </div>
-        <button onClick={load} disabled={loading}
-          className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl active:scale-95 disabled:opacity-50"
-          style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24', WebkitTapHighlightColor: 'transparent' }}>
-          <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={generate}
+            disabled={generating || loading}
+            className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl active:scale-95 disabled:opacity-50"
+            style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.30)', color: '#a5b4fc', WebkitTapHighlightColor: 'transparent' }}
+          >
+            <Zap size={11} className={generating ? 'animate-pulse' : ''} />
+            {generating ? 'Generating…' : 'Generate'}
+          </button>
+          <button
+            onClick={load}
+            disabled={loading}
+            className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl active:scale-95 disabled:opacity-50"
+            style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24', WebkitTapHighlightColor: 'transparent' }}
+          >
+            <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
+            Refresh
+          </button>
+        </div>
       </div>
 
-      {/* Month Dropdown */}
+      {/* Month Dropdown — only if multiple months */}
       {months.length > 1 && (
         <div className="relative" ref={dropRef}>
-          <button onClick={() => setDropOpen(o => !o)}
+          <button
+            onClick={() => setDropOpen(o => !o)}
             className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl"
-            style={{ ...glass, border: dropOpen ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(255,255,255,0.09)', WebkitTapHighlightColor: 'transparent' }}>
+            style={{ ...glass, border: dropOpen ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(255,255,255,0.09)', WebkitTapHighlightColor: 'transparent' }}
+          >
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
                 style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.22)' }}>
@@ -158,19 +219,33 @@ export default function MemberSettlement() {
         </div>
       )}
 
+      {/* Skeleton while loading */}
       {loading && (
-        <div className="rounded-2xl py-10 flex items-center justify-center" style={glass}>
-          <RefreshCw size={18} className="animate-spin text-amber-400" />
+        <div className="space-y-3">
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
         </div>
       )}
 
+      {/* No data state */}
       {!loading && !data && (
-        <div className="rounded-2xl py-10 flex flex-col items-center gap-2" style={glass}>
+        <div className="rounded-2xl py-10 flex flex-col items-center gap-3" style={glass}>
           <p className="text-slate-400 text-sm font-semibold">No data for {selectedLabel}</p>
-          <p className="text-slate-600 text-xs">Bills may not have been generated yet</p>
+          <p className="text-slate-600 text-xs">Bills may not be generated yet</p>
+          <button
+            onClick={generate}
+            disabled={generating}
+            className="flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl active:scale-95 disabled:opacity-50 mt-1"
+            style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.30)', color: '#a5b4fc', WebkitTapHighlightColor: 'transparent' }}
+          >
+            <Zap size={13} className={generating ? 'animate-pulse' : ''} />
+            {generating ? 'Generating…' : 'Generate Settlement'}
+          </button>
         </div>
       )}
 
+      {/* Data */}
       {!loading && data && (() => {
         const dueProgress  = data.dueMembers.length > 0 ? (data.dueMembers.filter(m => m.paid).length / data.dueMembers.length) * 100 : 0;
         const dueCollected = data.dueMembers.filter(m => m.paid).reduce((s, m) => s + m.amount, 0);
@@ -214,7 +289,7 @@ export default function MemberSettlement() {
               ) : (
                 data.refundMembers.map((m, i) => (
                   <div key={i} className="flex items-center justify-between px-4 py-2.5"
-                    style={{ borderTop: '1px solid rgba(255,255,255,0.045)', background: m.paid ? 'rgba(52,211,153,0.04)' : 'transparent' }}>
+                    style={{ borderTop: '1px solid rgba(255,255,255,0.045)', background: m.paid ? 'rgba(52,211,153,0.04)' : 'transparent', transition: 'background 0.2s' }}>
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-xl flex items-center justify-center text-[10px] font-bold flex-shrink-0"
                         style={{ background: m.paid ? 'rgba(52,211,153,0.18)' : 'rgba(255,255,255,0.07)', color: m.paid ? '#34d399' : '#94a3b8', border: `1px solid ${m.paid ? 'rgba(52,211,153,0.30)' : 'rgba(255,255,255,0.10)'}` }}>
@@ -289,7 +364,7 @@ export default function MemberSettlement() {
               </div>
             </div>
 
-            {/* Due Checklist — interactive */}
+            {/* Due Checklist */}
             {data.dueMembers?.length > 0 && (
               <div className="rounded-2xl overflow-hidden" style={glass}>
                 <div className="px-4 pt-3.5 pb-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
@@ -311,7 +386,7 @@ export default function MemberSettlement() {
                 </div>
                 {data.dueMembers.map((m, i) => (
                   <div key={i} className="flex items-center justify-between px-4 py-2.5"
-                    style={{ borderBottom: i < data.dueMembers.length - 1 ? '1px solid rgba(255,255,255,0.045)' : 'none', background: m.paid ? 'rgba(52,211,153,0.04)' : 'transparent' }}>
+                    style={{ borderBottom: i < data.dueMembers.length - 1 ? '1px solid rgba(255,255,255,0.045)' : 'none', background: m.paid ? 'rgba(52,211,153,0.04)' : 'transparent', transition: 'background 0.2s' }}>
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-xl flex items-center justify-center text-[10px] font-bold flex-shrink-0"
                         style={{ background: m.paid ? 'rgba(52,211,153,0.15)' : 'rgba(248,113,113,0.10)', color: m.paid ? '#34d399' : '#f87171', border: `1px solid ${m.paid ? 'rgba(52,211,153,0.25)' : 'rgba(248,113,113,0.18)'}` }}>
