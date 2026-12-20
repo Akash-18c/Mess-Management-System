@@ -181,13 +181,14 @@ export default function MemberLayout() {
         </main>
 
         <BottomNav
-          accentColor="#34d399"
-          tabs={[
+          mainTabs={[
             { to:'/member',                  icon:LayoutDashboard, label:'Home',     end:true },
             { to:'/member/meals',            icon:UtensilsCrossed, label:'Meals',    badge:badges.meal },
             { to:'/member/history',          icon:History,         label:'History' },
             { to:'/member/expenses-history', icon:Receipt,         label:'Expenses', badge:badges.expense },
-            ...(hasSettlement ? [{ to:'/member/settlement', icon:Calculator, label:'Settle', badge:badges.bill, iconColor:'#34d399', iconBg:'rgba(52,211,153,0.2)' }] : []),
+          ]}
+          moreTabs={[
+            ...(hasSettlement ? [{ to:'/member/settlement', icon:Calculator, label:'Settle', badge:badges.bill }] : []),
           ]}
         />
       </div>

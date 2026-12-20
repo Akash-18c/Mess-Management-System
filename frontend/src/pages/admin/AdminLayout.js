@@ -186,20 +186,21 @@ export default function AdminLayout() {
         </main>
 
         <BottomNav
-          accentColor="#2dd4bf"
-          tabs={[
-            { to:'/admin',                  icon:LayoutDashboard, label:'Home',     end:true },
-            { to:'/admin/members',          icon:Users,           label:'Members',  badge:badges.notice },
-            { to:'/admin/months',           icon:CalendarDays,    label:'Months' },
-            { to:'/admin/assignments',      icon:Calendar,        label:'Assign' },
-            { to:'/admin/reports',          icon:FileText,        label:'Reports',  badge:badges.bill },
-            { to:'/admin/expenses-history', icon:Receipt,         label:'Expenses',                       iconColor:'#60a5fa', iconBg:'rgba(96,165,250,0.2)' },
-            { to:'/admin/masi-salary',      icon:HandCoins,       label:'Masi',                           iconColor:'#fbbf24', iconBg:'rgba(251,191,36,0.2)' },
-            { to:'/admin/birthdays',        icon:Cake,            label:'Birthdays',                      iconColor:'#f472b6', iconBg:'rgba(244,114,182,0.2)' },
-            { to:'/admin/market-duty',      icon:ShoppingCart,    label:'Market',                         iconColor:'#34d399', iconBg:'rgba(52,211,153,0.2)' },
-            { to:'/admin/guest-members',    icon:UserCheck,       label:'Guests',                         iconColor:'#a78bfa', iconBg:'rgba(167,139,250,0.2)' },
-            { to:'/admin/login-history',    icon:History,         label:'Logins',                         iconColor:'#94a3b8', iconBg:'rgba(148,163,184,0.15)' },
-            { to:'/admin/purge',            icon:Trash2,          label:'Purge',                          iconColor:'#f87171', iconBg:'rgba(239,68,68,0.2)' },
+          mainTabs={[
+            { to:'/admin',          icon:LayoutDashboard, label:'Home',    end:true },
+            { to:'/admin/members',  icon:Users,           label:'Members', badge:badges.notice },
+            { to:'/admin/months',   icon:CalendarDays,    label:'Months' },
+            { to:'/admin/reports',  icon:FileText,        label:'Reports', badge:badges.bill },
+          ]}
+          moreTabs={[
+            { to:'/admin/assignments',      icon:Calendar,   label:'Assign' },
+            { to:'/admin/expenses-history', icon:Receipt,    label:'Expenses' },
+            { to:'/admin/masi-salary',      icon:HandCoins,  label:'Masi' },
+            { to:'/admin/birthdays',        icon:Cake,       label:'Birthdays' },
+            { to:'/admin/market-duty',      icon:ShoppingCart, label:'Market' },
+            { to:'/admin/guest-members',    icon:UserCheck,  label:'Guests' },
+            { to:'/admin/login-history',    icon:History,    label:'Logins' },
+            { to:'/admin/purge',            icon:Trash2,     label:'Purge' },
           ]}
         />
       </div>

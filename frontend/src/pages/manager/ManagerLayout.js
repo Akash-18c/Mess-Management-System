@@ -182,17 +182,18 @@ export default function ManagerLayout() {
         </main>
 
         <BottomNav
-          accentColor="#fbbf24"
-          tabs={[
-            { to:'/manager',             icon:LayoutDashboard, label:'Home',     end:true },
-            { to:'/manager/meals',       icon:UtensilsCrossed, label:'Meals',    badge:badges.meal },
-            { to:'/manager/expenses',    icon:ShoppingCart,    label:'Expenses', badge:badges.expense },
-            { to:'/manager/payments',    icon:CreditCard,      label:'Payments', badge:badges.payment },
-            { to:'/manager/bills',       icon:FileText,        label:'Bills',    badge:badges.bill,    iconColor:'#60a5fa', iconBg:'rgba(96,165,250,0.2)' },
-            { to:'/manager/charges',     icon:Receipt,         label:'Charges',                        iconColor:'#a78bfa', iconBg:'rgba(167,139,250,0.2)' },
-            { to:'/manager/market-duty', icon:Bike,            label:'Market',                         iconColor:'#34d399', iconBg:'rgba(52,211,153,0.2)' },
-            { to:'/manager/guests',      icon:Users,           label:'Guests',                         iconColor:'#f472b6', iconBg:'rgba(244,114,182,0.2)' },
-            { to:'/manager/settlement',  icon:Calculator,      label:'Settle',                         iconColor:'#fbbf24', iconBg:'rgba(251,191,36,0.22)' },
+          mainTabs={[
+            { to:'/manager',          icon:LayoutDashboard, label:'Home',     end:true },
+            { to:'/manager/meals',    icon:UtensilsCrossed, label:'Meals',    badge:badges.meal },
+            { to:'/manager/expenses', icon:ShoppingCart,    label:'Expenses', badge:badges.expense },
+            { to:'/manager/payments', icon:CreditCard,      label:'Payments', badge:badges.payment },
+          ]}
+          moreTabs={[
+            { to:'/manager/bills',       icon:FileText,   label:'Bills',   badge:badges.bill },
+            { to:'/manager/charges',     icon:Receipt,    label:'Charges' },
+            { to:'/manager/market-duty', icon:Bike,       label:'Market' },
+            { to:'/manager/guests',      icon:Users,      label:'Guests' },
+            { to:'/manager/settlement',  icon:Calculator, label:'Settle' },
           ]}
         />
       </div>
