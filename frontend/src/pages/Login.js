@@ -143,13 +143,22 @@ export default function Login() {
         {/* Background — mobile */}
         <div className="fixed inset-0 sm:hidden"
           style={{
-            backgroundImage: `url('/ph background.jpeg')`,
-            backgroundSize: 'cover', backgroundPosition: 'top center', backgroundRepeat: 'no-repeat',
-            filter: 'brightness(0.70) saturate(1.05)',
+            backgroundImage: `url('/login-bg-mobile.jpg')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center center',
+            backgroundRepeat: 'no-repeat',
           }} />
+        {/* mobile: layered overlay — dark vignette + bottom fade for card readability */}
+        <div className="fixed inset-0 sm:hidden" style={{
+          background:
+            'linear-gradient(to bottom,' +
+            'rgba(0,0,0,0.18) 0%,' +
+            'rgba(0,0,0,0.08) 30%,' +
+            'rgba(0,0,0,0.45) 65%,' +
+            'rgba(2,8,20,0.82) 100%)',
+        }} />
         <div className="fixed inset-0 hidden sm:block"
           style={{ background: 'linear-gradient(160deg,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.08) 50%,rgba(0,0,0,0.22) 100%)' }} />
-        <div className="fixed inset-0 sm:hidden" style={{ background: 'rgba(0,0,0,0.30)' }} />
         <div className="fixed -top-32 -left-32 w-[500px] h-[500px] rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle,rgba(16,185,129,0.08) 0%,transparent 65%)' }} />
 
