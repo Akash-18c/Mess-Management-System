@@ -10,6 +10,7 @@ import NotificationBell from '../../components/NotificationBell';
 import MobileHeader from '../../components/MobileHeader';
 import BottomNav from '../../components/BottomNav';
 import useNavBadges from '../../hooks/useNavBadges';
+import { GlassClearFilter } from '../../components/GlassClear';
 
 const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
 
@@ -45,11 +46,11 @@ export default function ManagerLayout() {
   const initial = rn(user?.name)?.[0]?.toUpperCase();
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: 'linear-gradient(135deg,#070c1a 0%,#0a0f1e 50%,#070c1a 100%)' }}>
+    <div className="flex h-screen overflow-hidden" style={{ background: '#000' }}>
       {/* Ambient blobs */}
       <div aria-hidden="true" style={{ position:'fixed', inset:0, zIndex:0, pointerEvents:'none' }}>
-        <div style={{ position:'absolute', top:'-10%', right:'5%', width:'45vw', height:'45vw', maxWidth:500, maxHeight:500, background:'radial-gradient(circle, rgba(251,191,36,0.07) 0%, transparent 65%)', borderRadius:'50%' }} />
-        <div style={{ position:'absolute', bottom:'-10%', left:'5%', width:'40vw', height:'40vw', maxWidth:450, maxHeight:450, background:'radial-gradient(circle, rgba(16,185,129,0.05) 0%, transparent 65%)', borderRadius:'50%' }} />
+        <div style={{ position:'absolute', top:'-10%', right:'5%', width:'45vw', height:'45vw', maxWidth:500, maxHeight:500, background:'radial-gradient(circle, rgba(251,191,36,0.05) 0%, transparent 65%)', borderRadius:'50%' }} />
+        <div style={{ position:'absolute', bottom:'-10%', left:'5%', width:'40vw', height:'40vw', maxWidth:450, maxHeight:450, background:'radial-gradient(circle, rgba(16,185,129,0.04) 0%, transparent 65%)', borderRadius:'50%' }} />
       </div>
 
       {/* ── Desktop sidebar ── */}
@@ -131,7 +132,8 @@ export default function ManagerLayout() {
           scrolled={scrolled}
         />
 
-        <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'#070c1a' }}>
+        <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'#000' }}>
+          <GlassClearFilter />
           <div className="p-4 lg:p-6" style={{ paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
             <Outlet />
           </div>
