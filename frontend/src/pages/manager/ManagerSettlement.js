@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { ChevronDown, Calendar, RefreshCw, CheckCircle2, Circle, TrendingUp, ArrowDownLeft, Wallet, Users } from 'lucide-react';
+import { ChevronDown, Calendar, RefreshCw, CheckCircle2, Circle, TrendingUp, ArrowDownLeft, Wallet, Users, Zap } from 'lucide-react';
 import api from '../../api';
 import useActivePeriod from '../../hooks/useActivePeriod';
+import toast from 'react-hot-toast';
 
 const now = new Date();
 const CUR_MONTH = now.getMonth() + 1;
@@ -53,7 +54,8 @@ export default function ManagerSettlement() {
   const [month, setMonth] = useState(CUR_MONTH);
   const [year,  setYear]  = useState(CUR_YEAR);
   const [data,  setData]  = useState(null);
-  const [loading, setLoading]   = useState(false);
+  const [loading,    setLoading]    = useState(true);
+  const [generating, setGenerating] = useState(false);
   const [toggling, setToggling] = useState({});
   const [dropOpen, setDropOpen] = useState(false);
   const dropRef = useRef(null);
@@ -72,11 +74,25 @@ export default function ManagerSettlement() {
 
   const load = useCallback(() => {
     setLoading(true);
+    setData(null);
     api.get(`/bills/settlement/${month}/${year}`)
       .then(r => setData(r.data))
       .catch(() => setData(null))
       .finally(() => setLoading(false));
   }, [month, year]);
+
+  const generate = async () => {
+    setGenerating(true);
+    try {
+      await api.post(`/bills/generate/${month}/${year}`);
+      toast.success('Bills generated!');
+      load();
+    } catch (e) {
+      toast.error(e?.response?.data?.message || 'Failed to generate');
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   useEffect(() => { load(); }, [load]);
 
@@ -116,12 +132,20 @@ export default function ManagerSettlement() {
             <p className="text-base font-bold text-white leading-tight tracking-tight">Settlement</p>
             <p className="text-[10px] mt-0.5 font-medium" style={{ color: 'rgba(255,255,255,0.35)' }}>{selectedLabel} · Month-end calculation</p>
           </div>
-          <button onClick={load} disabled={loading}
-            className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl active:scale-95 disabled:opacity-50 flex-shrink-0"
-            style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24', WebkitTapHighlightColor: 'transparent', transition: 'transform 0.1s' }}>
-            <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
-            Refresh
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={generate} disabled={generating || loading}
+              className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl active:scale-95 disabled:opacity-50 flex-shrink-0"
+              style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.30)', color: '#a5b4fc', WebkitTapHighlightColor: 'transparent' }}>
+              <Zap size={11} className={generating ? 'animate-pulse' : ''} />
+              {generating ? 'Generating…' : 'Generate'}
+            </button>
+            <button onClick={load} disabled={loading}
+              className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl active:scale-95 disabled:opacity-50 flex-shrink-0"
+              style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24', WebkitTapHighlightColor: 'transparent' }}>
+              <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
+              Refresh
+            </button>
+          </div>
         </div>
       </div>
 
@@ -165,18 +189,31 @@ export default function ManagerSettlement() {
         )}
       </div>
 
-      {/* ── Loading ── */}
+      {/* ── Skeleton ── */}
       {loading && (
-        <div className="rounded-2xl py-10 flex items-center justify-center" style={glass}>
-          <RefreshCw size={18} className="animate-spin text-amber-400" />
+        <div className="space-y-3">
+          {[1,2,3].map(k => (
+            <div key={k} className="rounded-2xl p-4 space-y-3" style={glass}>
+              <div className="h-3 w-24 rounded-lg animate-pulse" style={{ background: 'rgba(255,255,255,0.07)' }} />
+              <div className="h-4 rounded-lg animate-pulse" style={{ background: 'rgba(255,255,255,0.07)' }} />
+              <div className="h-4 rounded-lg animate-pulse" style={{ background: 'rgba(255,255,255,0.07)' }} />
+              <div className="h-5 w-1/2 rounded-lg animate-pulse" style={{ background: 'rgba(255,255,255,0.07)' }} />
+            </div>
+          ))}
         </div>
       )}
 
       {/* ── No data ── */}
       {!loading && !data && (
-        <div className="rounded-2xl py-10 flex flex-col items-center gap-2" style={glass}>
+        <div className="rounded-2xl py-10 flex flex-col items-center gap-3" style={glass}>
           <p className="text-slate-400 text-sm font-semibold">No data for {selectedLabel}</p>
           <p className="text-slate-600 text-xs">Generate bills first</p>
+          <button onClick={generate} disabled={generating}
+            className="flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl active:scale-95 disabled:opacity-50 mt-1"
+            style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.30)', color: '#a5b4fc', WebkitTapHighlightColor: 'transparent' }}>
+            <Zap size={13} className={generating ? 'animate-pulse' : ''} />
+            {generating ? 'Generating…' : 'Generate Settlement'}
+          </button>
         </div>
       )}
 
