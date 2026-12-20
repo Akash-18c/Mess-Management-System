@@ -51,7 +51,7 @@ export default function AdminLayout() {
   const initial = rn(user?.name)?.[0]?.toUpperCase();
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background:'linear-gradient(135deg,#070c1a 0%,#050b16 50%,#070c1a 100%)' }}>
+    <div className="flex h-screen overflow-hidden" style={{ background:'#000' }}>
       {/* Ambient */}
       <div aria-hidden="true" style={{ position:'fixed', inset:0, zIndex:0, pointerEvents:'none', overflow:'hidden' }}>
         <div style={{ position:'absolute', top:'-15%', left:'10%', width:'50vw', height:'50vw', maxWidth:600, maxHeight:600, background:'radial-gradient(circle, rgba(16,185,129,0.07) 0%, transparent 65%)', borderRadius:'50%' }} />
@@ -140,7 +140,7 @@ export default function AdminLayout() {
           scrolled={scrolled}
         />
 
-        <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'#000' }}>
+        <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'transparent' }}>
           <GlassClearFilter />
           <div className="p-4 lg:p-6" style={{ paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
             <BirthdayBanner />

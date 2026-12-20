@@ -193,7 +193,18 @@ export default function AdminDashboard() {
   ].filter(p => p.value > 0);
 
   return (
-    <div className="space-y-4 max-w-3xl pb-6" style={{ background: '#000', minHeight: '100vh', margin: '-1rem', padding: '1rem' }}>
+    <div className="space-y-4 max-w-3xl pb-6" style={{ position: 'relative', zIndex: 1, minHeight: '100vh', margin: '-1rem', padding: '1rem' }}>
+      {/* Admin dashboard background image */}
+      <div aria-hidden="true" style={{
+        position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
+        backgroundImage: `url('https://i.pinimg.com/736x/32/f3/26/32f32670296c26f915e7a6864ed4286b.jpg')`,
+        backgroundSize: 'cover', backgroundPosition: 'center',
+        filter: 'brightness(0.22) saturate(0.8)',
+      }} />
+      <div aria-hidden="true" style={{
+        position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
+        background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 40%, rgba(0,0,0,0.55) 100%)',
+      }} />
       {/* ── Birthday Banner ── */}
       <BirthdayBanner />
 
@@ -234,11 +245,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* ── Background Orbs ── */}
-      <div aria-hidden="true" style={{ pointerEvents: 'none', position: 'fixed', inset: 0, zIndex: 0, overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-10%', left: '-5%', width: '45vw', height: '45vw', maxWidth: 520, maxHeight: 520, background: 'radial-gradient(circle, rgba(20,184,166,0.09) 0%, transparent 70%)', borderRadius: '50%' }} />
-        <div style={{ position: 'absolute', bottom: '5%', right: '-8%', width: '40vw', height: '40vw', maxWidth: 480, maxHeight: 480, background: 'radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%)', borderRadius: '50%' }} />
-      </div>
+      {/* ── Background Orbs ── removed — replaced by fixed bg image */}
 
       {/* ── Header ── */}
       <div className="relative" ref={dropRef}>

@@ -174,7 +174,7 @@ export default function Login() {
           <div className="flex flex-col items-center text-center mb-4">
             <div className="mb-2">
               <img src="/messy-logo.png" alt="The Messy Kitchen"
-                className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto"
+                className="w-24 h-24 sm:w-28 sm:h-28 object-contain mx-auto"
                 style={{ filter: 'drop-shadow(0 4px 20px rgba(16,185,129,0.60)) drop-shadow(0 0 8px rgba(245,158,11,0.30))' }}
                 onError={e => { e.target.style.display = 'none'; }} />
             </div>
@@ -202,7 +202,7 @@ export default function Login() {
                 background: 'linear-gradient(135deg,#ffffff 0%,#d1fae5 50%,#6ee7b7 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               }}>Welcome Back</h2>
-              <p className="text-xs mb-4" style={{ color: 'rgba(30,40,50,0.65)' }}>
+              <p className="text-xs mb-4" style={{ color: 'rgba(0,0,0,0.75)', fontWeight: 500 }}>
                 Sign in to your mess account
               </p>
 
@@ -302,7 +302,7 @@ export default function Login() {
                   {/* Custom visual skin — pointer-events-none so clicks pass through to SDK */}
                   {googleReady && (
                     <div className="absolute inset-0 flex items-center justify-center gap-3 pointer-events-none rounded-2xl"
-                      style={{ background: 'rgba(255,255,255,0.95)', border: '1px solid rgba(255,255,255,0.60)', boxShadow: '0 2px 16px rgba(0,0,0,0.12)' }}>
+                      style={{ background: '#fff', border: '1px solid rgba(0,0,0,0.12)', boxShadow: '0 1px 4px rgba(0,0,0,0.18)' }}>
                       <svg width="18" height="18" viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
                         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
                         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
