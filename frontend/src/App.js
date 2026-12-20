@@ -22,6 +22,7 @@ const AdminExpensesHistory = lazy(() => import('./pages/admin/AdminExpensesHisto
 const AdminCategories    = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminGuestMembers  = lazy(() => import('./pages/admin/AdminGuestMembers'));
 const AdminLoginHistory  = lazy(() => import('./pages/admin/AdminLoginHistory'));
+const AdminSettlement    = lazy(() => import('./pages/admin/AdminSettlement'));
 const ManagerLayout      = lazy(() => import('./pages/manager/ManagerLayout'));
 const ManagerDashboard   = lazy(() => import('./pages/manager/ManagerDashboard'));
 const ManagerMeals       = lazy(() => import('./pages/manager/ManagerMeals'));
@@ -152,6 +153,7 @@ export default function App() {
             <Route path="purge" element={<AdminPurge />} />
             <Route path="guest-members" element={<AdminGuestMembers />} />
             <Route path="login-history" element={<AdminLoginHistory />} />
+            <Route path="settlement" element={<AdminSettlement />} />
           </Route>
 
           <Route path="/manager" element={<ProtectedRoute roles={['manager', 'admin']}><ManagerLayout /></ProtectedRoute>}>

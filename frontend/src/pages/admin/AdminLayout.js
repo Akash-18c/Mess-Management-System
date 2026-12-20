@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Calendar, FileText, Trash2, LogOut,
-  HandCoins, CalendarDays, Receipt, Cake, ShoppingCart, UserCheck, History,
+  HandCoins, CalendarDays, Receipt, Cake, ShoppingCart, UserCheck, History, Calculator,
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import useMarketDutyNotifier from '../../hooks/useMarketDutyNotifier';
@@ -25,6 +25,7 @@ const links = [
   { to:'/admin/birthdays',        icon:Cake,            label:'Birthdays' },
   { to:'/admin/market-duty',      icon:ShoppingCart,    label:'Market Duty' },
   { to:'/admin/guest-members',    icon:UserCheck,       label:'Guest Members' },
+  { to:'/admin/settlement',       icon:Calculator,      label:'Settlement' },
   { to:'/admin/login-history',    icon:History,         label:'Login History' },
   { to:'/admin/purge',            icon:Trash2,          label:'Purge Data', danger:true },
 ];
@@ -159,6 +160,7 @@ export default function AdminLayout() {
             { to:'/admin/birthdays',        icon:Cake,       label:'Birthdays' },
             { to:'/admin/market-duty',      icon:ShoppingCart, label:'Market' },
             { to:'/admin/guest-members',    icon:UserCheck,  label:'Guests' },
+            { to:'/admin/settlement',       icon:Calculator, label:'Settle' },
             { to:'/admin/login-history',    icon:History,    label:'Logins' },
             { to:'/admin/purge',            icon:Trash2,     label:'Purge' },
           ]}
