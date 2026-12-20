@@ -18,14 +18,13 @@ export function GlassClearFilter() {
 const baseStyle = {
   borderRadius: 28,
   overflow: 'hidden',
-  background: 'rgba(255,255,255,0.04)',
-  /* fallback for browsers without url() filter support */
-  backdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
-  WebkitBackdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
-  border: '1px solid rgba(255,255,255,0.35)',
+  background: 'rgba(255,255,255,0.08)',
+  backdropFilter: 'blur(24px) saturate(1.5) brightness(1.08)',
+  WebkitBackdropFilter: 'blur(24px) saturate(1.5) brightness(1.08)',
+  border: '1px solid rgba(255,255,255,0.28)',
   boxShadow: [
-    'inset 0 1px 1px rgba(255,255,255,0.6)',
-    'inset 0 -1px 1px rgba(255,255,255,0.2)',
+    'inset 0 1px 1px rgba(255,255,255,0.55)',
+    'inset 0 -1px 1px rgba(255,255,255,0.18)',
     'inset 0 0 18px rgba(255,255,255,0.08)',
     '0 12px 32px rgba(0,0,0,0.45)',
   ].join(', '),

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Calendar, FileText, Trash2, LogOut,
   HandCoins, CalendarDays, Receipt, Cake, ShoppingCart, UserCheck, History, Calculator,
@@ -48,6 +48,8 @@ export default function AdminLayout() {
     return () => el.removeEventListener('scroll', h);
   }, []);
 
+  const location = useLocation();
+  const isDashboard = location.pathname === '/admin' || location.pathname === '/admin/';
   const initial = rn(user?.name)?.[0]?.toUpperCase();
 
   return (
@@ -142,7 +144,22 @@ export default function AdminLayout() {
 
         <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'transparent' }}>
           <GlassClearFilter />
-          <div className="p-4 lg:p-6" style={{ paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
+          {/* Background image for all non-dashboard admin pages */}
+          {!isDashboard && (
+            <>
+              <div aria-hidden="true" style={{
+                position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
+                backgroundImage: `url('https://i.pinimg.com/736x/be/e3/f0/bee3f03a3ca7d95b73b67b78894408b2.jpg')`,
+                backgroundSize: 'cover', backgroundPosition: 'center',
+                filter: 'brightness(0.18) saturate(0.7)',
+              }} />
+              <div aria-hidden="true" style={{
+                position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
+                background: 'linear-gradient(180deg,rgba(0,0,0,0.5) 0%,rgba(0,0,0,0.2) 50%,rgba(0,0,0,0.6) 100%)',
+              }} />
+            </>
+          )}
+          <div className="p-4 lg:p-6 relative" style={{ paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))', zIndex: 1 }}>
             <BirthdayBanner />
             <Outlet />
           </div>
