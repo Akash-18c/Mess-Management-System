@@ -11,6 +11,7 @@ import MobileHeader from '../../components/MobileHeader';
 import BottomNav from '../../components/BottomNav';
 import useNavBadges from '../../hooks/useNavBadges';
 import BirthdayBanner from '../../components/BirthdayBanner';
+import { GlassClearFilter } from '../../components/GlassClear';
 
 const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
 
@@ -140,6 +141,7 @@ export default function AdminLayout() {
         />
 
         <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'#000' }}>
+          <GlassClearFilter />
           <div className="p-4 lg:p-6" style={{ paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
             <BirthdayBanner />
             <Outlet />

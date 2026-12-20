@@ -6,6 +6,7 @@ import api from '../../api';
 import DashboardShared from '../../components/DashboardShared';
 import PageLoader from '../../components/PageLoader';
 import BirthdayBanner from '../../components/BirthdayBanner';
+import GlassClear from '../../components/GlassClear';
 import { getCache, setCache, clearCache } from '../../utils/cache';
 import toast from 'react-hot-toast';
 
@@ -335,13 +336,13 @@ export default function AdminDashboard() {
           { label: 'Meal Rate',     value: `₹${activeSummary?.mealRate?.toFixed(2) || '0.00'}`, emoji: '📊' },
           { label: 'Manager',       value: rn(currentManager?.managerId?.name || 'None'),        emoji: '👑' },
         ].map(({ label, value, emoji }) => (
-          <div key={label} className="rounded-2xl" style={glass}>
+          <GlassClear key={label}>
             <div className="px-3 pt-3 pb-2.5">
               <div className="text-xl mb-1.5 leading-none">{emoji}</div>
               <p className="text-sm font-bold text-white leading-tight tabular-nums truncate">{value}</p>
-              <p className="text-[10px] text-slate-500 mt-1 leading-tight">{label}</p>
+              <p className="text-[10px] mt-1 leading-tight" style={{ color: 'rgba(255,255,255,0.50)' }}>{label}</p>
             </div>
-          </div>
+          </GlassClear>
         ))}
       </div>
 

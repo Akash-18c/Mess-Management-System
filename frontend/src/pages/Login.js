@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import api from '../api';
 import useAuthStore from '../store/authStore';
+import GlassClear, { GlassClearFilter } from '../components/GlassClear';
 
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
@@ -191,16 +192,8 @@ export default function Login() {
           </div>
 
           {/* Glass Card */}
-          <div className="relative rounded-[28px] sm:rounded-[32px] overflow-hidden"
-            style={{
-              background: 'rgba(255,255,255,0.18)', backdropFilter: 'blur(40px)',
-              WebkitBackdropFilter: 'blur(40px)', border: '1px solid rgba(255,255,255,0.28)',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.35)',
-            }}>
-            <div className="absolute top-0 left-0 right-0 h-px"
-              style={{ background: 'linear-gradient(90deg,transparent,rgba(255,255,255,0.60),transparent)' }} />
-            <div className="absolute top-0 left-0 right-0 h-1/2 pointer-events-none"
-              style={{ background: 'linear-gradient(180deg,rgba(255,255,255,0.10) 0%,transparent 100%)' }} />
+          <GlassClearFilter />
+          <GlassClear style={{ borderRadius: 28 }}>
 
             <div className="px-5 sm:px-7 py-5 sm:py-6 relative">
               <h2 className="mb-0.5" style={{
@@ -333,7 +326,7 @@ export default function Login() {
 
             <div className="absolute bottom-0 left-1/4 right-1/4 h-[1px]"
               style={{ background: 'linear-gradient(90deg,transparent,rgba(16,185,129,0.35),transparent)' }} />
-          </div>
+          </GlassClear>
 
           <p className="text-center mt-4 mb-2 text-[10px] font-medium tracking-wide"
             style={{ color: 'rgba(148,163,184,0.55)' }}>
