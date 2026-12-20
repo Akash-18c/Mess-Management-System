@@ -145,7 +145,6 @@ function HomeButton({ tab, active, expanded, rm, onClick }) {
         WebkitTapHighlightColor:'transparent', userSelect:'none',
       }}
     >
-      {/* active or expanded glow ring */}
       {(active || expanded) && <ActiveCapsule rm={rm} />}
 
       <span style={{ position:'relative', zIndex:1 }}>
@@ -332,13 +331,13 @@ export default function BottomNav({ mainTabs, moreTabs = [] }) {
         )}
       </AnimatePresence>
 
-      {/* speed-dial — anchored above More button, right side */}
+      {/* speed-dial — anchored above More button, right side — zIndex 999 so it's above backdrop */}
       <AnimatePresence>
         {dialOpen && (
           <div style={{
             position:'fixed', right:16,
             bottom:`calc(80px + env(safe-area-inset-bottom, 0px))`,
-            zIndex:998,
+            zIndex:999,
             display:'flex', flexDirection:'column',
             alignItems:'flex-end', gap:8,
             pointerEvents:'auto',
