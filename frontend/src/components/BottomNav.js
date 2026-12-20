@@ -182,7 +182,8 @@ function DialItem({ tab, i, total, rm, onClose }) {
 
   return (
     <motion.button
-      onClick={() => { navigate(tab.to); onClose(); }}
+      onPointerDown={(e) => { e.stopPropagation(); navigate(tab.to); onClose(); }}
+      onClick={(e) => e.stopPropagation()}
       initial={{ opacity:0, y:14, scale:0.84 }}
       animate={{ opacity:1, y:0, scale:1,
         transition:{ ...DIAL_SPRING, delay: rm ? 0 : (total - 1 - i) * 0.05 } }}
@@ -334,7 +335,9 @@ export default function BottomNav({ mainTabs, moreTabs = [] }) {
       {/* speed-dial — anchored above More button, right side — zIndex 999 so it's above backdrop */}
       <AnimatePresence>
         {dialOpen && (
-          <div style={{
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            style={{
             position:'fixed', right:16,
             bottom:`calc(80px + env(safe-area-inset-bottom, 0px))`,
             zIndex:999,
