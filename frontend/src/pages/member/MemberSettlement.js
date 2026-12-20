@@ -178,8 +178,8 @@ export default function MemberSettlement() {
         </div>
       </div>
 
-      {/* Month Dropdown — only if multiple months */}
-      {months.length > 1 && (
+      {/* Month selector — always shown so user knows which month they're viewing */}
+      {months.length > 0 && (
         <div className="relative" ref={dropRef}>
           <button
             onClick={() => setDropOpen(o => !o)}

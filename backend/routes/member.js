@@ -271,7 +271,7 @@ router.get('/settlement-months', async (req, res) => {
     const MonthAssignment = require('../models/MonthAssignment');
     const assignments = await MonthAssignment.find({
       $or: [{ managerId: req.user._id }, { settlementAccessId: req.user._id }]
-    }).lean();
+    }).sort({ year: -1, month: -1 }).lean();
     const months = assignments.map(a => ({ month: a.month, year: a.year }));
     res.json({ months });
   } catch (err) { res.status(500).json({ message: err.message }); }
