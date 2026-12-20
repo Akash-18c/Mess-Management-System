@@ -125,8 +125,7 @@ export default function ManagerSettlement() {
     <div className="space-y-3">
 
       {/* ── Header ── */}
-      <div className="rounded-2xl overflow-hidden" style={glass}>
-        <div className="absolute inset-0 pointer-events-none" />
+      <div className="rounded-2xl overflow-hidden" style={{ ...glass, position: 'relative' }}>
         <div className="flex items-center justify-between px-4 py-3.5">
           <div>
             <p className="text-base font-bold text-white leading-tight tracking-tight">Settlement</p>
