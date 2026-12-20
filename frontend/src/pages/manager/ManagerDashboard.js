@@ -33,11 +33,11 @@ const MONTH_RANGE = buildMonthRange();
 const BAR_COLORS = ['#f59e0b','#fbbf24','#fcd34d','#fde68a','#f97316','#fb923c','#fdba74','#fed7aa'];
 
 const glass = {
-  background: 'rgba(255,255,255,0.03)',
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: '1px solid rgba(255,255,255,0.10)',
-  boxShadow: '0 4px 20px rgba(0,0,0,0.30)',
+  background: 'rgba(255,255,255,0.04)',
+  backdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+  WebkitBackdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+  border: '1px solid rgba(255,255,255,0.35)',
+  boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 1px rgba(255,255,255,0.2), inset 0 0 18px rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.45)',
 };
 
 function getNow() { const d = new Date(); return { m: d.getMonth() + 1, y: d.getFullYear() }; }

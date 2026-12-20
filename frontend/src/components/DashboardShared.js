@@ -8,11 +8,16 @@ import { getCache, setCache, clearCachePrefix } from '../utils/cache';
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 const glass = {
-  background: 'rgba(255,255,255,0.06)',
-  backdropFilter: 'blur(20px) saturate(1.4)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.4)',
+  background: 'rgba(255,255,255,0.04)',
+  backdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+  WebkitBackdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+  border: '1px solid rgba(255,255,255,0.35)',
+  boxShadow: [
+    'inset 0 1px 1px rgba(255,255,255,0.6)',
+    'inset 0 -1px 1px rgba(255,255,255,0.2)',
+    'inset 0 0 18px rgba(255,255,255,0.08)',
+    '0 12px 32px rgba(0,0,0,0.45)',
+  ].join(', '),
 };
 
 // Helper: extract display name — strips role prefix like "Admin (...)" → shows full name
@@ -420,6 +425,15 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
     if (onRefresh) onRefresh();
   }, [month, year, onRefresh, loadOtherExpenses]);
 
+  const mealRateVal = liveSummary?.mealRate || mealRate || 0;
+  const rateImg = mealRateVal > 0
+    ? (mealRateVal >= 55
+        ? 'https://i.pinimg.com/1200x/96/68/25/966825cfbb44d3abc52e519eba0060c8.jpg'
+        : mealRateVal < 48
+        ? 'https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg'
+        : null)
+    : null;
+
   const grandTotal  = liveSummary?.grandTotal || 0;
   const messBalance = liveSummary?.messBalance ?? (totalCollected - grandTotal);
 
@@ -506,9 +520,10 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
       <div className="rounded-2xl p-4" style={glass}>
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-base font-bold text-white flex-shrink-0"
-              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}>
-              {realName?.[0]?.toUpperCase()}
+            <div className="w-11 h-11 rounded-2xl flex-shrink-0 overflow-hidden"
+              style={{ border: `1px solid ${roleAccent}44`, boxShadow: `0 0 12px ${roleAccent}22` }}>
+              <img src="https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg" alt="profile"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 14 }} />
             </div>
             <div>
               <p className="text-slate-500 text-[10px] uppercase tracking-widest">Welcome back</p>
@@ -531,7 +546,11 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
           </div>
           <div className="flex items-center gap-2 rounded-xl px-3 py-2"
             style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)' }}>
-            <ChefHat size={16} className="text-green-400 flex-shrink-0" />
+            {rateImg ? (
+              <img src={rateImg} alt="rate" style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover', flexShrink: 0, border: '1px solid rgba(255,255,255,0.15)' }} />
+            ) : (
+              <ChefHat size={16} className="text-green-400 flex-shrink-0" />
+            )}
             <div>
               <p style={{
                 fontFamily: "'Dancing Script', cursive",

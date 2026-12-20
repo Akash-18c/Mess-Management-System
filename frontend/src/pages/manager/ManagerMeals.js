@@ -8,9 +8,11 @@ const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 const glass = {
-  background: 'rgba(255,255,255,0.06)',
-  border: '1px solid rgba(255,255,255,0.10)',
-  boxShadow: '0 4px 24px rgba(0,0,0,0.3)',
+  background: 'rgba(255,255,255,0.04)',
+  backdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+  WebkitBackdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+  border: '1px solid rgba(255,255,255,0.35)',
+  boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 1px rgba(255,255,255,0.2), inset 0 0 18px rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.45)',
 };
 
 // ── Scroll-safe tap hook ──────────────────────────────────────────────────────

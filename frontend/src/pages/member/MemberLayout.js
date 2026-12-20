@@ -114,9 +114,10 @@ export default function MemberLayout() {
 
           <div className="p-4" style={{ borderTop:'1px solid rgba(255,255,255,0.07)' }}>
             <div className="flex items-center gap-3 mb-3 px-1">
-              <div className="w-9 h-9 rounded-full flex items-center justify-center text-green-400 font-bold text-sm flex-shrink-0"
-                style={{ background:'rgba(34,197,94,0.15)', border:'1.5px solid rgba(34,197,94,0.3)', boxShadow:'0 0 12px rgba(34,197,94,0.12)' }}>
-                {initial}
+              <div className="w-9 h-9 rounded-full flex-shrink-0 overflow-hidden"
+                style={{ border:'1.5px solid rgba(34,197,94,0.3)', boxShadow:'0 0 12px rgba(34,197,94,0.12)' }}>
+                <img src="https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg" alt="profile"
+                  style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-white truncate">{rn(user?.name)}</p>
