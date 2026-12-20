@@ -10,15 +10,8 @@ if (!document.getElementById('bnav-s')) {
   s.textContent = `
     @keyframes bdgPop   { 0%{transform:scale(0) rotate(-20deg)} 65%{transform:scale(1.3) rotate(5deg)} 100%{transform:scale(1)} }
     @keyframes bdgPulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)} 50%{box-shadow:0 0 0 5px rgba(239,68,68,0)} }
-    @keyframes ripple   { 0%{transform:scale(0.4);opacity:0.7} 100%{transform:scale(2.2);opacity:0} }
     .bdg   { animation: bdgPop   .28s cubic-bezier(.34,1.56,.64,1) forwards; }
     .bdg-p { animation: bdgPulse 2s ease-in-out infinite; }
-    .ripple-ring {
-      position:absolute; inset:0; border-radius:999px;
-      background:rgba(255,255,255,0.25);
-      animation: ripple 0.45s cubic-bezier(0.22,1,0.36,1) forwards;
-      pointer-events:none; z-index:0;
-    }
   `;
   document.head.appendChild(s);
 }
@@ -75,22 +68,14 @@ function Dot() {
   );
 }
 
-/* ── active capsule with ripple on first mount ── */
+/* ── active capsule — clean white glass, no ripple ── */
 function ActiveCapsule({ rm }) {
-  const [showRipple, setShowRipple] = useState(true);
-  useEffect(() => {
-    const t = setTimeout(() => setShowRipple(false), 460);
-    return () => clearTimeout(t);
-  }, []);
   return (
-    <>
-      {showRipple && !rm && <span className="ripple-ring" />}
-      <motion.span
-        layoutId="glass-pill"
-        style={CAPSULE_STYLE}
-        transition={rm ? { duration:0.15 } : PILL_SPRING}
-      />
-    </>
+    <motion.span
+      layoutId="glass-pill"
+      style={CAPSULE_STYLE}
+      transition={rm ? { duration:0.15 } : PILL_SPRING}
+    />
   );
 }
 
@@ -207,9 +192,10 @@ function DialItem({ tab, i, total, rm, onClose }) {
       whileTap={{ scale: rm ? 1 : 0.92 }}
       style={{
         ...DIAL_GLASS,
-        display:'flex', alignItems:'center', gap:10,
-        borderRadius:999,
-        paddingLeft:14, paddingRight:5, paddingTop:5, paddingBottom:5,
+        display:'flex', alignItems:'center', justifyContent:'space-between',
+        gap:12, borderRadius:999,
+        paddingLeft:16, paddingRight:6, paddingTop:6, paddingBottom:6,
+        minWidth:160,
         background: active ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.11)',
         border: active ? '1px solid rgba(255,255,255,0.38)' : '1px solid rgba(255,255,255,0.20)',
         cursor:'pointer',
@@ -218,19 +204,19 @@ function DialItem({ tab, i, total, rm, onClose }) {
     >
       <span style={{
         fontSize:13, fontWeight: active ? 700 : 500,
-        color: active ? '#ffffff' : 'rgba(255,255,255,0.85)',
-        whiteSpace:'nowrap', letterSpacing:0.1,
+        color: active ? '#ffffff' : 'rgba(255,255,255,0.88)',
+        whiteSpace:'nowrap', letterSpacing:0.15, flex:1, textAlign:'left',
       }}>
         {tab.label}
       </span>
       <span style={{
-        width:36, height:36, borderRadius:'50%', flexShrink:0,
+        width:34, height:34, borderRadius:'50%', flexShrink:0,
         display:'flex', alignItems:'center', justifyContent:'center',
         background: active ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.09)',
         border:`1px solid ${active ? 'rgba(255,255,255,0.36)' : 'rgba(255,255,255,0.14)'}`,
         position:'relative',
       }}>
-        <Icon size={17} strokeWidth={active ? 2.1 : 1.8}
+        <Icon size={16} strokeWidth={active ? 2.1 : 1.8}
           style={{ color: active ? '#ffffff' : 'rgba(255,255,255,0.72)' }} />
         {tab.badge && <Dot />}
       </span>

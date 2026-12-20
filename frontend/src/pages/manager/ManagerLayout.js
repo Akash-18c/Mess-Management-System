@@ -7,6 +7,7 @@ import {
 import useAuthStore from '../../store/authStore';
 import useMarketDutyNotifier from '../../hooks/useMarketDutyNotifier';
 import NotificationBell from '../../components/NotificationBell';
+import MobileHeader from '../../components/MobileHeader';
 import BottomNav from '../../components/BottomNav';
 import useNavBadges from '../../hooks/useNavBadges';
 
@@ -122,58 +123,13 @@ export default function ManagerLayout() {
 
       <div className="flex-1 flex flex-col overflow-hidden relative z-10">
 
-        {/* ── Mobile header ── */}
-        <header className="lg:hidden flex items-center justify-between px-4" style={{
-          height:64, flexShrink:0,
-          background: scrolled ? 'rgba(7,11,24,0.94)' : 'rgba(7,11,24,0.76)',
-          backdropFilter:'blur(36px) saturate(200%) brightness(1.06)',
-          WebkitBackdropFilter:'blur(36px) saturate(200%) brightness(1.06)',
-          borderBottom:`1px solid ${scrolled ? 'rgba(255,255,255,0.11)' : 'rgba(255,255,255,0.07)'}`,
-          boxShadow: scrolled
-            ? '0 1px 0 rgba(255,255,255,0.07) inset, 0 6px 28px rgba(0,0,0,0.5)'
-            : '0 1px 0 rgba(255,255,255,0.05) inset',
-          transition:'background 0.35s, box-shadow 0.35s, border-color 0.35s',
-        }}>
-
-          {/* Logo + name */}
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-            <div style={{ position:'relative', flexShrink:0 }}>
-              {/* glow halo */}
-              <div style={{ position:'absolute', inset:-6, borderRadius:'50%',
-                background:'radial-gradient(circle, rgba(251,191,36,0.28) 0%, transparent 70%)',
-                filter:'blur(8px)', pointerEvents:'none' }} />
-              <img src="/messy-logo.png" alt="logo" style={{
-                width:40, height:40, objectFit:'contain', position:'relative',
-                filter:'drop-shadow(0 0 10px rgba(251,191,36,0.7)) drop-shadow(0 0 3px rgba(251,191,36,0.4))',
-              }} />
-            </div>
-            <div>
-              <p style={{
-                fontFamily:"'Dancing Script', cursive", fontSize:'1.18rem', fontWeight:700, lineHeight:1.1,
-                background:'linear-gradient(135deg,#ffffff 0%,#fef3c7 30%,#fbbf24 65%,#f59e0b 100%)',
-                WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text',
-              }}>The Messy Kitchen</p>
-              <div style={{ display:'flex', alignItems:'center', gap:5, marginTop:1 }}>
-                <span className="badge-manager" style={{ fontSize:9, padding:'1px 6px' }}>Manager</span>
-                <span style={{ fontSize:9, color:'rgba(148,163,184,0.38)', letterSpacing:0.4 }}>Mess Portal</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right controls */}
-          <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-            <NotificationBell accentColor="#fbbf24" />
-            <button onClick={handleLogout} title="Sign out" style={{
-              width:36, height:36, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center',
-              background:'rgba(251,191,36,0.12)', border:'1.5px solid rgba(251,191,36,0.32)',
-              color:'#fbbf24', fontWeight:700, fontSize:13, cursor:'pointer',
-              boxShadow:'0 0 12px rgba(251,191,36,0.18)',
-              WebkitTapHighlightColor:'transparent',
-            }}>
-              {initial}
-            </button>
-          </div>
-        </header>
+        <MobileHeader
+          dashPath="/manager"
+          accentColor="#fbbf24"
+          roleBadgeClass="badge-manager"
+          roleLabel="Manager"
+          scrolled={scrolled}
+        />
 
         <main ref={mainRef} className="flex-1 overflow-y-auto" style={{ background:'#070c1a' }}>
           <div className="p-4 lg:p-6" style={{ paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
