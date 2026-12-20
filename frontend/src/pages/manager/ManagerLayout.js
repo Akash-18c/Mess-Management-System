@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, UtensilsCrossed, ShoppingCart, CreditCard, FileText,
   LogOut, Receipt, Bike, Users, Calculator,
@@ -30,6 +30,11 @@ export default function ManagerLayout() {
   const [scrolled, setScrolled] = useState(false);
   const mainRef = useRef(null);
   const { user, logout } = useAuthStore();
+  const location = useLocation();
+  const isDashboard = location.pathname === '/manager';
+  const bgImg = isDashboard
+    ? 'https://i.pinimg.com/736x/5c/81/c6/5c81c6e3b20c9eff49e620d374219aa7.jpg'
+    : 'https://i.pinimg.com/736x/cb/bf/d3/cbbfd39dadfd8b995093957b46104141.jpg';
   const navigate = useNavigate();
   const badges = useNavBadges();
   const handleLogout = async () => { await logout(); navigate('/login'); };
@@ -47,6 +52,13 @@ export default function ManagerLayout() {
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: '#000' }}>
+      {/* Background image */}
+      <div aria-hidden="true" style={{ position:'fixed', inset:0, zIndex:0, pointerEvents:'none',
+        backgroundImage:`url(${bgImg})`, backgroundSize:'cover', backgroundPosition:'center',
+        filter:'brightness(0.18)', transition:'background-image 0.4s' }} />
+      <div aria-hidden="true" style={{ position:'fixed', inset:0, zIndex:0, pointerEvents:'none',
+        background:'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.55) 100%)' }} />
+
       {/* Ambient blobs */}
       <div aria-hidden="true" style={{ position:'fixed', inset:0, zIndex:0, pointerEvents:'none' }}>
         <div style={{ position:'absolute', top:'-10%', right:'5%', width:'45vw', height:'45vw', maxWidth:500, maxHeight:500, background:'radial-gradient(circle, rgba(251,191,36,0.05) 0%, transparent 65%)', borderRadius:'50%' }} />
