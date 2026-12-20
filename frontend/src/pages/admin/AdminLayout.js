@@ -4,7 +4,8 @@ import { LayoutDashboard, Users, Calendar, FileText, Trash2, LogOut, Menu, HandC
 import useAuthStore from '../../store/authStore';
 import useMarketDutyNotifier from '../../hooks/useMarketDutyNotifier';
 import NotificationBell from '../../components/NotificationBell';
-
+import BottomNav from '../../components/BottomNav';
+import useNavBadges from '../../hooks/useNavBadges';
 import BirthdayBanner from '../../components/BirthdayBanner';
 
 const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
@@ -28,6 +29,7 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const badges = useNavBadges();
   const handleLogout = async () => { await logout(); navigate('/login'); };
   useMarketDutyNotifier();
 
@@ -136,7 +138,20 @@ export default function AdminLayout() {
             </button>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto bg-[#070c1a]"><div className="p-4 lg:p-6"><Outlet /></div></main>
+        <main className="flex-1 overflow-y-auto bg-[#070c1a]">
+          <div className="p-4 lg:p-6 pb-28 lg:pb-6"><Outlet /></div>
+        </main>
+        <BottomNav
+          accentColor="#2dd4bf"
+          tabs={[
+            { to: '/admin',             icon: LayoutDashboard, label: 'Home',    end: true },
+            { to: '/admin/members',     icon: Users,           label: 'Members', badge: badges.notice },
+            { to: '/admin/months',      icon: CalendarDays,    label: 'Months' },
+            { to: '/admin/assignments', icon: Calendar,        label: 'Assign' },
+            { to: '/admin/reports',     icon: FileText,        label: 'Reports', badge: badges.bill },
+            { to: '/admin/purge',       icon: Trash2,          label: 'Purge' },
+          ]}
+        />
       </div>
     </div>
   );

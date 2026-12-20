@@ -4,6 +4,8 @@ import { LayoutDashboard, UtensilsCrossed, ShoppingCart, CreditCard, FileText, L
 import useAuthStore from '../../store/authStore';
 import useMarketDutyNotifier from '../../hooks/useMarketDutyNotifier';
 import NotificationBell from '../../components/NotificationBell';
+import BottomNav from '../../components/BottomNav';
+import useNavBadges from '../../hooks/useNavBadges';
 
 const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
 
@@ -25,6 +27,7 @@ export default function ManagerLayout() {
   const mainRef = useRef(null);
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const badges = useNavBadges();
   const handleLogout = async () => { await logout(); navigate('/login'); };
   useMarketDutyNotifier();
 
@@ -113,7 +116,20 @@ export default function ManagerLayout() {
             <span className="badge-manager">Manager</span>
           </div>
         </header>
-        <main ref={mainRef} className="flex-1 overflow-y-auto bg-slate-900"><div className="p-4 lg:p-6"><Outlet /></div></main>
+        <main ref={mainRef} className="flex-1 overflow-y-auto bg-slate-900">
+          <div className="p-4 lg:p-6 pb-28 lg:pb-6"><Outlet /></div>
+        </main>
+        <BottomNav
+          accentColor="#fbbf24"
+          tabs={[
+            { to: '/manager',            icon: LayoutDashboard, label: 'Home',     end: true },
+            { to: '/manager/meals',      icon: UtensilsCrossed, label: 'Meals',    badge: badges.meal },
+            { to: '/manager/expenses',   icon: ShoppingCart,    label: 'Expenses', badge: badges.expense },
+            { to: '/manager/payments',   icon: CreditCard,      label: 'Payments', badge: badges.payment },
+            { to: '/manager/bills',      icon: FileText,        label: 'Bills',    badge: badges.bill },
+            { to: '/manager/settlement', icon: Calculator,      label: 'Settle' },
+          ]}
+        />
       </div>
     </div>
   );

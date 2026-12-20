@@ -4,6 +4,8 @@ import { LayoutDashboard, History, LogOut, Menu, Receipt, UtensilsCrossed, Calcu
 import useAuthStore from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
 import BirthdayBanner from '../../components/BirthdayBanner';
+import BottomNav from '../../components/BottomNav';
+import useNavBadges from '../../hooks/useNavBadges';
 import api from '../../api';
 
 const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
@@ -19,6 +21,7 @@ export default function MemberLayout() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hasSettlement, setHasSettlement] = useState(false);
+  const badges = useNavBadges();
   const mainRef = useRef(null);
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
@@ -128,7 +131,19 @@ export default function MemberLayout() {
             <span className="badge-member">Member</span>
           </div>
         </header>
-        <main ref={mainRef} className="flex-1 overflow-y-auto bg-slate-900"><div className="p-4 lg:p-6"><Outlet /></div></main>
+        <main ref={mainRef} className="flex-1 overflow-y-auto bg-slate-900">
+          <div className="p-4 lg:p-6 pb-28 lg:pb-6"><Outlet /></div>
+        </main>
+        <BottomNav
+          accentColor="#34d399"
+          tabs={[
+            { to: '/member',                  icon: LayoutDashboard, label: 'Home',     end: true },
+            { to: '/member/meals',            icon: UtensilsCrossed, label: 'Meals',    badge: badges.meal },
+            { to: '/member/history',          icon: History,         label: 'History' },
+            { to: '/member/expenses-history', icon: Receipt,         label: 'Expenses', badge: badges.expense },
+            ...(hasSettlement ? [{ to: '/member/settlement', icon: Calculator, label: 'Settlement', badge: badges.bill }] : []),
+          ]}
+        />
       </div>
     </div>
   );
