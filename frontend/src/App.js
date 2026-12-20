@@ -39,6 +39,7 @@ const MemberDashboard    = lazy(() => import('./pages/member/MemberDashboard'));
 const MemberHistory      = lazy(() => import('./pages/member/MemberHistory'));
 const MemberExpensesHistory = lazy(() => import('./pages/member/MemberExpensesHistory'));
 const MemberMeals        = lazy(() => import('./pages/member/MemberMeals'));
+const MemberSettlement   = lazy(() => import('./pages/member/MemberSettlement'));
 
 // Tiny inline skeleton — just a dark screen, no spinner
 // The TopProgress bar handles the visual feedback
@@ -172,6 +173,7 @@ export default function App() {
             <Route path="meals" element={<MemberMeals />} />
             <Route path="history" element={<MemberHistory />} />
             <Route path="expenses-history" element={<MemberExpensesHistory />} />
+            <Route path="settlement" element={<MemberSettlement />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

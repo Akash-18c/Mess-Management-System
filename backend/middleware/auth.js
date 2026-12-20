@@ -6,14 +6,11 @@ const auth = async (req, res, next) => {
   if (!token) return res.status(401).json({ message: 'No token provided' });
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    // Avoid DB hit on every request — use JWT payload directly
-    // Only fetch from DB if we need fields not in the token
-    req.user = {
-      _id: decoded.id,
-      role: decoded.role,
-      name: decoded.name,
-      isActive: true,
-    };
+    // Check sessionVersion to support force-logout
+    const dbUser = await User.findById(decoded.id).select('role name isActive sessionVersion').lean();
+    if (!dbUser || !dbUser.isActive) return res.status(401).json({ message: 'Session expired' });
+    if ((decoded.sv ?? 0) !== (dbUser.sessionVersion ?? 0)) return res.status(401).json({ message: 'Session expired' });
+    req.user = { _id: decoded.id, role: dbUser.role, name: dbUser.name, isActive: true };
     next();
   } catch {
     res.status(401).json({ message: 'Invalid token' });

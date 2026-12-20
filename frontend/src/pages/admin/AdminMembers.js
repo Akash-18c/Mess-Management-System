@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, UserCheck, UserX, Trash2, X, ShieldCheck, Sparkles, KeyRound, Eye, EyeOff, Lock, CheckCircle, XCircle, Bell } from 'lucide-react';
+import { Plus, Pencil, UserCheck, UserX, Trash2, X, ShieldCheck, Sparkles, KeyRound, Eye, EyeOff, Lock, CheckCircle, XCircle, Bell, LogOut } from 'lucide-react';
 import api from '../../api';
 
 const EMPTY = { name: '', email: '', password: '', phone: '', room: '', joinDate: '', role: 'member' };
@@ -46,6 +46,17 @@ export default function AdminMembers() {
   const [credentials,   setCredentials]   = useState(null);
   const [showPassMap,   setShowPassMap]   = useState({});
   const [showFormPass,  setShowFormPass]  = useState(false);
+
+  const [forceLoggingOut, setForceLoggingOut] = useState({});
+
+  const forceLogout = async (m) => {
+    setForceLoggingOut(p => ({ ...p, [m._id]: true }));
+    try {
+      await api.post(`/admin/members/${m._id}/force-logout`);
+      toast.success(`${realName(m.name)} logged out`);
+    } catch { toast.error('Failed'); }
+    finally { setForceLoggingOut(p => ({ ...p, [m._id]: false })); }
+  };
 
   const load = async () => {
     try {
@@ -195,6 +206,15 @@ export default function AdminMembers() {
                           title={m.isActive ? 'Disable' : 'Enable'}>
                           {m.isActive ? <UserX size={12} className="text-amber-400" /> : <UserCheck size={12} className="text-teal-400" />}
                         </button>
+                        {m.role !== 'admin' && (
+                          <button onClick={() => forceLogout(m)}
+                            disabled={forceLoggingOut[m._id]}
+                            className="w-7 h-7 rounded-lg flex items-center justify-center"
+                            style={{ background: 'rgba(239,68,68,0.10)', border: '1px solid rgba(239,68,68,0.20)', WebkitTapHighlightColor: 'transparent', opacity: forceLoggingOut[m._id] ? 0.5 : 1 }}
+                            title="Force Logout">
+                            <LogOut size={12} className="text-red-400" />
+                          </button>
+                        )}
                         {m.role !== 'admin' && (
                           <button onClick={() => setDeleteConfirm(m)}
                             className="w-7 h-7 rounded-lg flex items-center justify-center"

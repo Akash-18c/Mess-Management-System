@@ -81,8 +81,14 @@ router.post('/generate/:month/:year', requireRole('admin', 'manager'), async (re
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-// Settlement calculation for a month
-router.get('/settlement/:month/:year', requireRole('admin', 'manager'), async (req, res) => {
+// Settlement calculation for a month (also accessible to ex-managers who are now members)
+router.get('/settlement/:month/:year', async (req, res) => {
+  // Members can only access months where they were the manager
+  if (req.user.role === 'member') {
+    const MonthAssignment = require('../models/MonthAssignment');
+    const assignment = await MonthAssignment.findOne({ month: req.params.month, year: req.params.year, managerId: req.user._id }).lean();
+    if (!assignment) return res.status(403).json({ message: 'Forbidden' });
+  }
   try {
     const { month, year } = req.params;
     const SettlementCheck = require('../models/SettlementCheck');
@@ -139,8 +145,13 @@ router.get('/settlement/:month/:year', requireRole('admin', 'manager'), async (r
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-// Toggle settlement checklist (due paid / refund given)
-router.patch('/settlement/check/:month/:year/:memberId', requireRole('admin', 'manager'), async (req, res) => {
+// Toggle settlement checklist — also accessible to ex-managers (members who managed that month)
+router.patch('/settlement/check/:month/:year/:memberId', async (req, res) => {
+  if (req.user.role === 'member') {
+    const MonthAssignment = require('../models/MonthAssignment');
+    const assignment = await MonthAssignment.findOne({ month: req.params.month, year: req.params.year, managerId: req.user._id }).lean();
+    if (!assignment) return res.status(403).json({ message: 'Forbidden' });
+  }
   try {
     const { month, year, memberId } = req.params;
     const { paid, type } = req.body;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { Trash2, AlertTriangle, ShieldAlert, CheckCircle2, Flame, UserX, UtensilsCrossed, ChevronDown, X, Search, Zap, Bell } from 'lucide-react';
+import { Trash2, AlertTriangle, ShieldAlert, CheckCircle2, Flame, UserX, UtensilsCrossed, ChevronDown, X, Search, Zap, Bell, Calculator } from 'lucide-react';
 import api from '../../api';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -337,6 +337,12 @@ export default function AdminPurge() {
   const [notifLoading, setNotifLoading] = useState(false);
   const [notifResult,  setNotifResult]  = useState(null);
 
+  const [settlementMonth,   setSettlementMonth]   = useState(now.getMonth() + 1);
+  const [settlementYear,    setSettlementYear]    = useState(now.getFullYear());
+  const [settlementLoading, setSettlementLoading] = useState(false);
+  const [settlementResult,  setSettlementResult]  = useState(null);
+  const [settlementModal,   setSettlementModal]   = useState(false);
+
   const [members,       setMembers]       = useState([]);
   const [selMember,     setSelMember]     = useState('');
   const [pickerOpen,    setPickerOpen]    = useState(false);
@@ -405,6 +411,15 @@ export default function AdminPurge() {
       setMemberResult(data.deleted); toast.success(data.message); setMemberModal(false); setSelMember('');
     } catch (err) { toast.error(err.response?.data?.message || 'Purge failed'); }
     finally { setMemberLoading(false); }
+  };
+
+  const handleDeleteSettlement = async () => {
+    setSettlementLoading(true);
+    try {
+      const { data } = await api.delete(`/admin/settlement/${settlementMonth}/${settlementYear}`);
+      setSettlementResult({ checks: data.deleted }); toast.success(data.message); setSettlementModal(false);
+    } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
+    finally { setSettlementLoading(false); }
   };
 
   const yearOptions = [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1];
@@ -538,6 +553,52 @@ export default function AdminPurge() {
         {siteResult && <ResultGrid data={siteResult} />}
       </ActionCard>
 
+      {/* ── 6. Delete Settlement Data ── */}
+      <ActionCard
+        icon={Calculator} iconBg="rgba(96,165,250,0.15)" iconColor="#60a5fa"
+        accentBorder="rgba(96,165,250,0.18)"
+        title="Delete Settlement Data"
+        subtitle="Clears checklist data for a specific month"
+        description="Removes all settlement check records (due/refund tracking) for the selected month. Bills and payments are not affected.">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Month</p>
+            <div className="relative">
+              <select value={settlementMonth} onChange={e => { setSettlementMonth(Number(e.target.value)); setSettlementResult(null); }}
+                className="w-full appearance-none text-sm font-semibold text-white pr-8 pl-3 py-2.5 rounded-xl outline-none"
+                style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', WebkitAppearance: 'none' }}>
+                {MONTHS.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
+              </select>
+              <ChevronDown size={13} className="text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Year</p>
+            <div className="relative">
+              <select value={settlementYear} onChange={e => { setSettlementYear(Number(e.target.value)); setSettlementResult(null); }}
+                className="w-full appearance-none text-sm font-semibold text-white pr-8 pl-3 py-2.5 rounded-xl outline-none"
+                style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', WebkitAppearance: 'none' }}>
+                {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <ChevronDown size={13} className="text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-3 rounded-xl px-4 py-3"
+          style={{ background: 'rgba(96,165,250,0.07)', border: '1px solid rgba(96,165,250,0.15)' }}>
+          <div>
+            <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Selected</p>
+            <p className="text-sm font-bold text-blue-300 mt-0.5">{MONTHS[settlementMonth - 1]} {settlementYear}</p>
+          </div>
+          <button onClick={() => { setSettlementResult(null); setSettlementModal(true); }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white flex-shrink-0 active:scale-95 transition-transform"
+            style={{ background: 'rgba(96,165,250,0.20)', border: '1px solid rgba(96,165,250,0.35)', WebkitTapHighlightColor: 'transparent' }}>
+            <Trash2 size={13} /> Delete
+          </button>
+        </div>
+        {settlementResult && <ResultGrid data={settlementResult} />}
+      </ActionCard>
+
       {/* ── Member Picker Sheet ── */}
       <MemberPicker
         members={members}
@@ -553,7 +614,8 @@ export default function AdminPurge() {
       <ConfirmModal open={memberModal} onClose={() => setMemberModal(false)} title="Delete Member"            subtitle={selectedMember ? `${rn(selectedMember.name)} · Cannot be undone` : ''} phrase={memberPhrase}   onConfirm={handlePurgeMember}    loading={memberLoading}  />
       <ConfirmModal open={allModal}    onClose={() => setAllModal(false)}    title="Purge All Members & Data" subtitle="Admin account will be preserved"                                  phrase="DELETE ALL MEMBERS" onConfirm={handlePurgeAll}    loading={allLoading}     />
       <ConfirmModal open={siteModal}   onClose={() => setSiteModal(false)}   title="Reset All Site Data"       subtitle="Members & market duty will be kept"   phrase="RESET SITE DATA"          onConfirm={handlePurgeSiteData} loading={siteLoading}   />
-      <ConfirmModal open={notifModal}  onClose={() => setNotifModal(false)}  title="Clear Notification History" subtitle="All bell notifications will be wiped" phrase="CLEAR NOTIFICATIONS"      onConfirm={handleClearNotifs}   loading={notifLoading} />
+      <ConfirmModal open={notifModal}       onClose={() => setNotifModal(false)}       title="Clear Notification History"  subtitle="All bell notifications will be wiped"                    phrase="CLEAR NOTIFICATIONS"                                    onConfirm={handleClearNotifs}      loading={notifLoading}       />
+      <ConfirmModal open={settlementModal}  onClose={() => setSettlementModal(false)}  title="Delete Settlement Data"      subtitle={`${MONTHS[settlementMonth-1]} ${settlementYear} · Checklist only`} phrase={`DELETE SETTLEMENT ${settlementYear}`} onConfirm={handleDeleteSettlement} loading={settlementLoading} />
     </div>
   );
 }

@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, History, LogOut, Menu, Receipt, UtensilsCrossed } from 'lucide-react';
+import { LayoutDashboard, History, LogOut, Menu, Receipt, UtensilsCrossed, Calculator } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
-
 import BirthdayBanner from '../../components/BirthdayBanner';
+import api from '../../api';
 
 const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
 
-const links = [
+const baseLinks = [
   { to: '/member',                  icon: LayoutDashboard,  label: 'Dashboard',        end: true },
   { to: '/member/meals',            icon: UtensilsCrossed,  label: 'Meals' },
   { to: '/member/history',          icon: History,          label: 'History' },
@@ -18,10 +18,22 @@ const links = [
 export default function MemberLayout() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hasSettlement, setHasSettlement] = useState(false);
   const mainRef = useRef(null);
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const handleLogout = async () => { await logout(); navigate('/login'); };
+
+  useEffect(() => {
+    if (!user?.id) return;
+    api.get(`/admin/settlement/has-data/${user.id}`)
+      .then(r => setHasSettlement((r.data.months || []).length > 0))
+      .catch(() => {});
+  }, [user?.id]);
+
+  const links = hasSettlement
+    ? [...baseLinks, { to: '/member/settlement', icon: Calculator, label: 'Settlement' }]
+    : baseLinks;
 
   useEffect(() => {
     const el = mainRef.current;
