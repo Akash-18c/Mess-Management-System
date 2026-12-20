@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { ChevronDown, Calendar, RefreshCw } from 'lucide-react';
+import { ChevronDown, Calendar, RefreshCw, CheckCircle2, Circle } from 'lucide-react';
 import api from '../../api';
 import useActivePeriod from '../../hooks/useActivePeriod';
 
@@ -26,42 +26,24 @@ function buildMonthOptions() {
   return opts;
 }
 
-function Row({ label, value, color = '#f1f5f9', sub }) {
+function SectionHeader({ emoji, title, color, bg }) {
   return (
-    <div className="flex items-center justify-between py-2.5 px-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-      <div>
-        <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.75)' }}>{label}</p>
-        {sub && <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>{sub}</p>}
-      </div>
-      <p className="text-sm font-bold tabular-nums" style={{ color }}>{value}</p>
+    <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: bg }}>
+      <span className="text-base">{emoji}</span>
+      <p className="text-sm font-bold" style={{ color }}>{title}</p>
     </div>
   );
 }
 
-function MemberList({ title, members, color, bg, border, emoji }) {
-  if (!members?.length) return null;
+function CalcRow({ label, sub, value, color, highlight }) {
   return (
-    <div className="rounded-2xl overflow-hidden" style={{ background: bg, border: `1px solid ${border}` }}>
-      <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: `1px solid ${border}` }}>
-        <span className="text-base">{emoji}</span>
-        <p className="text-sm font-bold" style={{ color }}>{title}</p>
-        <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: border, color }}>{members.length}</span>
+    <div className="flex items-center justify-between px-4 py-2.5"
+      style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', background: highlight ? 'rgba(255,255,255,0.03)' : 'transparent' }}>
+      <div>
+        <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.78)' }}>{label}</p>
+        {sub && <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.32)' }}>{sub}</p>}
       </div>
-      {members.map((m, i) => (
-        <div key={i} className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: i < members.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
-              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}>
-              {m.name?.[0]?.toUpperCase()}
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">{m.name}</p>
-              {m.room && <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.35)' }}>Room {m.room}</p>}
-            </div>
-          </div>
-          <p className="text-sm font-bold tabular-nums" style={{ color }}>₹{m.amount.toFixed(2)}</p>
-        </div>
-      ))}
+      <p className="text-sm font-bold tabular-nums" style={{ color }}>{value}</p>
     </div>
   );
 }
@@ -71,7 +53,8 @@ export default function ManagerSettlement() {
   const [month, setMonth] = useState(CUR_MONTH);
   const [year,  setYear]  = useState(CUR_YEAR);
   const [data,  setData]  = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading]   = useState(false);
+  const [toggling, setToggling] = useState({});
   const [dropOpen, setDropOpen] = useState(false);
   const dropRef = useRef(null);
 
@@ -97,17 +80,41 @@ export default function ManagerSettlement() {
 
   useEffect(() => { load(); }, [load]);
 
+  const toggleCheck = async (memberId, currentPaid, type) => {
+    const key = memberId.toString();
+    if (toggling[key]) return;
+    setToggling(t => ({ ...t, [key]: true }));
+    // optimistic update
+    setData(prev => {
+      if (!prev) return prev;
+      const update = (arr) => arr.map(m => m.memberId?.toString() === key ? { ...m, paid: !currentPaid } : m);
+      return { ...prev, dueMembers: update(prev.dueMembers), refundMembers: update(prev.refundMembers) };
+    });
+    try {
+      await api.patch(`/bills/settlement/check/${month}/${year}/${memberId}`, { paid: !currentPaid, type });
+    } catch {
+      // revert on error
+      setData(prev => {
+        if (!prev) return prev;
+        const revert = (arr) => arr.map(m => m.memberId?.toString() === key ? { ...m, paid: currentPaid } : m);
+        return { ...prev, dueMembers: revert(prev.dueMembers), refundMembers: revert(prev.refundMembers) };
+      });
+    } finally {
+      setToggling(t => ({ ...t, [key]: false }));
+    }
+  };
+
   const selectedLabel = `${MONTHS_FULL[month - 1]} ${year}`;
   const monthOpts = buildMonthOptions();
 
   return (
     <div className="space-y-4">
 
-      {/* Header */}
+      {/* ── Header ── */}
       <div className="flex items-center justify-between gap-3 rounded-2xl p-3 px-4" style={glass}>
         <div>
           <h1 className="text-base font-bold text-white leading-tight">Month-End Settlement</h1>
-          <p className="text-[10px] text-slate-500 mt-0.5">Refunds · Masi salary · Remaining balance</p>
+          <p className="text-[10px] text-slate-500 mt-0.5">Pool · Refunds · Masi · Extra balance</p>
         </div>
         <button onClick={load} disabled={loading}
           className="flex items-center gap-1.5 text-xs font-semibold text-white px-3 py-2 rounded-xl active:scale-95 disabled:opacity-60 flex-shrink-0"
@@ -117,7 +124,7 @@ export default function ManagerSettlement() {
         </button>
       </div>
 
-      {/* Month Dropdown */}
+      {/* ── Month Dropdown ── */}
       <div className="relative" ref={dropRef}>
         <button onClick={() => setDropOpen(o => !o)}
           className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl"
@@ -149,13 +156,11 @@ export default function ManagerSettlement() {
                 return (
                   <button key={`${m}-${y}`}
                     onClick={() => { setMonth(m); setYear(y); setDropOpen(false); }}
-                    className="w-full flex items-center justify-between px-4 py-3"
+                    className="w-full flex items-center gap-3 px-4 py-3"
                     style={{ background: isSel ? 'rgba(245,158,11,0.12)' : 'transparent', borderLeft: isSel ? '2px solid #f59e0b' : '2px solid transparent', borderBottom: '1px solid rgba(255,255,255,0.04)', WebkitTapHighlightColor: 'transparent' }}>
-                    <div className="flex items-center gap-3">
-                      <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: isSel ? '#f59e0b' : '#1e293b' }} />
-                      <span className="text-sm font-semibold" style={{ color: isSel ? '#fcd34d' : '#94a3b8' }}>{MONTHS_FULL[m - 1]}</span>
-                      <span className="text-xs text-slate-600">{y}</span>
-                    </div>
+                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: isSel ? '#f59e0b' : '#1e293b' }} />
+                    <span className="text-sm font-semibold" style={{ color: isSel ? '#fcd34d' : '#94a3b8' }}>{MONTHS_FULL[m - 1]}</span>
+                    <span className="text-xs text-slate-600">{y}</span>
                   </button>
                 );
               })}
@@ -164,12 +169,14 @@ export default function ManagerSettlement() {
         )}
       </div>
 
+      {/* ── Loading ── */}
       {loading && (
         <div className="rounded-2xl py-12 flex items-center justify-center" style={glass}>
           <RefreshCw size={20} className="animate-spin text-amber-400" />
         </div>
       )}
 
+      {/* ── No data ── */}
       {!loading && !data && (
         <div className="rounded-2xl py-12 flex flex-col items-center gap-2" style={glass}>
           <span className="text-3xl">📊</span>
@@ -180,108 +187,188 @@ export default function ManagerSettlement() {
 
       {!loading && data && (
         <>
-          {/* Step 1 — Available Balance */}
+          {/* ── STEP 1: Total Pool ── */}
           <div className="rounded-2xl overflow-hidden" style={glass}>
-            <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(96,165,250,0.06)' }}>
-              <span className="text-base">💰</span>
-              <p className="text-sm font-bold text-blue-300">Step 1 — Available Balance</p>
-            </div>
-            <Row label="This Month's Mess Balance" value={`₹${data.messBalance.toFixed(2)}`} color={data.messBalance >= 0 ? '#34d399' : '#f87171'} sub="Total collected − Total expenses" />
-            <Row label="Previous Month Carry-Forward" value={`₹${data.prevBalance.toFixed(2)}`} color={data.prevBalance >= 0 ? '#60a5fa' : '#f87171'} sub="Leftover balance from last month" />
-            <div className="flex items-center justify-between px-4 py-3" style={{ background: 'rgba(96,165,250,0.08)' }}>
-              <p className="text-sm font-bold text-white">Total Available Balance</p>
-              <p className="text-base font-bold tabular-nums" style={{ color: data.availableBalance >= 0 ? '#60a5fa' : '#f87171' }}>₹{data.availableBalance.toFixed(2)}</p>
+            <SectionHeader emoji="💰" title="Step 1 — Total Money Pool" color="#60a5fa" bg="rgba(96,165,250,0.06)" />
+            <CalcRow
+              label="This Month's Mess Balance"
+              sub="Total collected − Total expenses"
+              value={`₹${data.messBalance.toFixed(2)}`}
+              color={data.messBalance >= 0 ? '#34d399' : '#f87171'}
+            />
+            <CalcRow
+              label="Previous Month Carry-Forward"
+              sub="Leftover balance from last month"
+              value={`₹${data.prevBalance.toFixed(2)}`}
+              color={data.prevBalance >= 0 ? '#60a5fa' : '#f87171'}
+            />
+            <CalcRow
+              label="Total Due from Members"
+              sub="Sum of all pending due amounts"
+              value={`+ ₹${data.totalDueCollected.toFixed(2)}`}
+              color="#fbbf24"
+            />
+            <div className="flex items-center justify-between px-4 py-3" style={{ background: 'rgba(96,165,250,0.10)', borderTop: '1px solid rgba(96,165,250,0.15)' }}>
+              <div>
+                <p className="text-sm font-bold text-white">Total Pool Available</p>
+                <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>Mess balance + carry-forward + dues</p>
+              </div>
+              <p className="text-base font-bold tabular-nums" style={{ color: data.totalPool >= 0 ? '#60a5fa' : '#f87171' }}>₹{data.totalPool.toFixed(2)}</p>
             </div>
           </div>
 
-          {/* Step 2 — Refunds */}
+          {/* ── STEP 2: Refunds ── */}
           <div className="rounded-2xl overflow-hidden" style={glass}>
-            <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(52,211,153,0.06)' }}>
-              <span className="text-base">↩️</span>
-              <p className="text-sm font-bold text-emerald-300">Step 2 — Refunds to Members</p>
-            </div>
+            <SectionHeader emoji="↩️" title="Step 2 — Refunds to Members" color="#34d399" bg="rgba(52,211,153,0.06)" />
             {data.refundMembers?.length === 0 ? (
-              <p className="text-slate-500 text-sm text-center py-4">No refunds this month</p>
+              <p className="text-slate-500 text-sm text-center py-5">No refunds this month</p>
             ) : (
-              data.refundMembers.map((m, i) => (
-                <div key={i} className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
-                      style={{ background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.22)' }}>
-                      {m.name?.[0]?.toUpperCase()}
+              <>
+                {data.refundMembers.map((m, i) => (
+                  <div key={i} className="flex items-center justify-between px-4 py-3"
+                    style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', background: m.paid ? 'rgba(52,211,153,0.04)' : 'transparent' }}>
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
+                        style={{ background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.22)' }}>
+                        {m.name?.[0]?.toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold" style={{ color: m.paid ? 'rgba(255,255,255,0.45)' : '#fff', textDecoration: m.paid ? 'line-through' : 'none' }}>{m.name}</p>
+                        {m.room && <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.30)' }}>Room {m.room}</p>}
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-white">{m.name}</p>
-                      {m.room && <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.35)' }}>Room {m.room}</p>}
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <p className="text-sm font-bold text-emerald-400 tabular-nums">↩ ₹{m.amount.toFixed(2)}</p>
+                        <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.30)' }}>gets refund</p>
+                      </div>
+                      <button
+                        onClick={() => toggleCheck(m.memberId, m.paid, 'refund')}
+                        disabled={toggling[m.memberId?.toString()]}
+                        className="flex-shrink-0"
+                        style={{ WebkitTapHighlightColor: 'transparent', opacity: toggling[m.memberId?.toString()] ? 0.5 : 1 }}>
+                        {m.paid
+                          ? <CheckCircle2 size={22} style={{ color: '#34d399' }} />
+                          : <Circle size={22} style={{ color: 'rgba(255,255,255,0.25)' }} />}
+                      </button>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-bold text-emerald-400 tabular-nums">↩ ₹{m.amount.toFixed(2)}</p>
-                    <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.35)' }}>gets refund</p>
+                ))}
+                <div className="flex items-center justify-between px-4 py-3" style={{ background: 'rgba(52,211,153,0.08)', borderTop: '1px solid rgba(52,211,153,0.12)' }}>
+                  <div>
+                    <p className="text-sm font-bold text-white">Total Refund Paid Out</p>
+                    <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                      {data.refundMembers.filter(m => m.paid).length}/{data.refundMembers.length} refunded
+                    </p>
                   </div>
+                  <p className="text-base font-bold text-emerald-400 tabular-nums">− ₹{data.totalRefund.toFixed(2)}</p>
                 </div>
-              ))
+              </>
             )}
-            <div className="flex items-center justify-between px-4 py-3" style={{ background: 'rgba(52,211,153,0.08)', borderTop: '1px solid rgba(52,211,153,0.12)' }}>
-              <p className="text-sm font-bold text-white">Total Refund Paid Out</p>
-              <p className="text-base font-bold text-emerald-400 tabular-nums">− ₹{data.totalRefund.toFixed(2)}</p>
-            </div>
           </div>
 
           {/* Balance after refund */}
-          <div className="rounded-2xl px-4 py-3 flex items-center justify-between" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.20)' }}>
+          <div className="rounded-2xl px-4 py-3 flex items-center justify-between"
+            style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.20)' }}>
             <div>
               <p className="text-sm font-bold text-amber-300">Balance After Refunds</p>
-              <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>Available − Refunds paid</p>
+              <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>Pool − Total refunds</p>
             </div>
             <p className="text-base font-bold tabular-nums" style={{ color: data.balAfterRefund >= 0 ? '#fbbf24' : '#f87171' }}>₹{data.balAfterRefund.toFixed(2)}</p>
           </div>
 
-          {/* Step 3 — Masi Salary */}
+          {/* ── STEP 3: Masi Salary ── */}
           <div className="rounded-2xl overflow-hidden" style={glass}>
-            <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(167,139,250,0.06)' }}>
-              <span className="text-base">👩‍🍳</span>
-              <p className="text-sm font-bold text-violet-300">Step 3 — Masi Salary</p>
-            </div>
-            <div className="flex items-center justify-between px-4 py-3">
+            <SectionHeader emoji="👩‍🍳" title="Step 3 — Masi Salary" color="#c084fc" bg="rgba(167,139,250,0.06)" />
+            <CalcRow
+              label="Rate per Member"
+              sub="Fixed ₹400 per active member"
+              value={`₹${data.masiPerMember} × ${data.activeCount} members`}
+              color="#c084fc"
+            />
+            <div className="flex items-center justify-between px-4 py-3" style={{ background: 'rgba(167,139,250,0.08)', borderTop: '1px solid rgba(167,139,250,0.12)' }}>
               <div>
-                <p className="text-sm font-semibold text-white">Masi gets</p>
-                <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>From balance after refunds</p>
+                <p className="text-sm font-bold text-white">Masi Total Salary</p>
+                <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>Deducted from balance after refunds</p>
               </div>
               <p className="text-base font-bold text-violet-400 tabular-nums">− ₹{data.masiSalary.toFixed(2)}</p>
             </div>
           </div>
 
-          {/* Final Extra Balance */}
+          {/* ── Final Extra Balance ── */}
           <div className="rounded-2xl px-4 py-4 flex items-center justify-between"
             style={{
               background: data.extraBalance >= 0 ? 'rgba(34,197,94,0.10)' : 'rgba(248,113,113,0.10)',
-              border: `1px solid ${data.extraBalance >= 0 ? 'rgba(34,197,94,0.25)' : 'rgba(248,113,113,0.25)'}`,
+              border: `1px solid ${data.extraBalance >= 0 ? 'rgba(34,197,94,0.28)' : 'rgba(248,113,113,0.28)'}`,
               boxShadow: `0 4px 20px ${data.extraBalance >= 0 ? 'rgba(34,197,94,0.08)' : 'rgba(248,113,113,0.08)'}`,
             }}>
             <div>
               <p className="text-base font-bold text-white">
-                {data.extraBalance >= 0 ? '✅ Extra Balance Remaining' : '⚠️ Deficit'}
+                {data.extraBalance >= 0 ? '✅ Extra Balance' : '⚠️ Deficit'}
               </p>
               <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.45)' }}>
-                {data.extraBalance >= 0 ? 'Carry forward to next month' : 'Shortfall after all payments'}
+                {data.extraBalance >= 0 ? 'Carry forward to next month' : 'Shortfall after all deductions'}
               </p>
             </div>
-            <p className="text-xl font-bold tabular-nums" style={{ color: data.extraBalance >= 0 ? '#4ade80' : '#f87171' }}>
+            <p className="text-2xl font-bold tabular-nums" style={{ color: data.extraBalance >= 0 ? '#4ade80' : '#f87171' }}>
               ₹{Math.abs(data.extraBalance).toFixed(2)}
             </p>
           </div>
 
-          {/* Due members info */}
+          {/* ── Due Checklist ── */}
           {data.dueMembers?.length > 0 && (
-            <MemberList
-              title="Members with Due Amount"
-              members={data.dueMembers}
-              color="#f87171"
-              bg="rgba(248,113,113,0.06)"
-              border="rgba(248,113,113,0.18)"
-              emoji="⚠️"
-            />
+            <div className="rounded-2xl overflow-hidden" style={glass}>
+              <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(248,113,113,0.06)' }}>
+                <span className="text-base">📋</span>
+                <p className="text-sm font-bold text-red-300">Due Collection Checklist</p>
+                <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full"
+                  style={{ background: 'rgba(248,113,113,0.15)', color: '#f87171', border: '1px solid rgba(248,113,113,0.25)' }}>
+                  {data.dueMembers.filter(m => m.paid).length}/{data.dueMembers.length} collected
+                </span>
+              </div>
+              <div className="px-4 py-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.35)' }}>Tap ✓ when you collect due from a member</p>
+              </div>
+              {data.dueMembers.map((m, i) => (
+                <div key={i} className="flex items-center justify-between px-4 py-3"
+                  style={{ borderBottom: i < data.dueMembers.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none', background: m.paid ? 'rgba(52,211,153,0.04)' : 'transparent' }}>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
+                      style={{ background: m.paid ? 'rgba(52,211,153,0.15)' : 'rgba(248,113,113,0.12)', border: `1px solid ${m.paid ? 'rgba(52,211,153,0.25)' : 'rgba(248,113,113,0.22)'}` }}>
+                      {m.name?.[0]?.toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold" style={{ color: m.paid ? 'rgba(255,255,255,0.45)' : '#fff', textDecoration: m.paid ? 'line-through' : 'none' }}>{m.name}</p>
+                      {m.room && <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.30)' }}>Room {m.room}</p>}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-sm font-bold tabular-nums" style={{ color: m.paid ? '#34d399' : '#f87171' }}>₹{m.amount.toFixed(2)}</p>
+                      <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.30)' }}>{m.paid ? 'collected ✓' : 'pending'}</p>
+                    </div>
+                    <button
+                      onClick={() => toggleCheck(m.memberId, m.paid, 'due')}
+                      disabled={toggling[m.memberId?.toString()]}
+                      className="flex-shrink-0"
+                      style={{ WebkitTapHighlightColor: 'transparent', opacity: toggling[m.memberId?.toString()] ? 0.5 : 1 }}>
+                      {m.paid
+                        ? <CheckCircle2 size={22} style={{ color: '#34d399' }} />
+                        : <Circle size={22} style={{ color: 'rgba(255,255,255,0.25)' }} />}
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {/* Summary bar */}
+              <div className="px-4 py-3 flex items-center justify-between" style={{ background: 'rgba(255,255,255,0.03)', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+                <p className="text-xs font-semibold text-slate-400">
+                  Collected: <span className="text-emerald-400">₹{data.dueMembers.filter(m => m.paid).reduce((s, m) => s + m.amount, 0).toFixed(2)}</span>
+                </p>
+                <p className="text-xs font-semibold text-slate-400">
+                  Pending: <span className="text-red-400">₹{data.dueMembers.filter(m => !m.paid).reduce((s, m) => s + m.amount, 0).toFixed(2)}</span>
+                </p>
+              </div>
+            </div>
           )}
         </>
       )}
