@@ -33,11 +33,11 @@ function buildMonthRange() {
 const MONTH_RANGE = buildMonthRange();
 
 const glass = {
-  background: 'rgba(255,255,255,0.05)',
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  boxShadow: '0 4px 20px rgba(0,0,0,0.30)',
+  background: 'rgba(255,255,255,0.04)',
+  backdropFilter: 'blur(32px)',
+  WebkitBackdropFilter: 'blur(32px)',
+  border: '1px solid rgba(255,255,255,0.08)',
+  boxShadow: '0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)',
 };
 
 const tooltipStyle = {
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
   ].filter(p => p.value > 0);
 
   return (
-    <div className="space-y-4 max-w-3xl pb-6">
+    <div className="space-y-4 max-w-3xl pb-6" style={{ background: '#000', minHeight: '100vh', margin: '-1rem', padding: '1rem' }}>
       {/* ── Birthday Banner ── */}
       <BirthdayBanner />
 
@@ -331,15 +331,15 @@ export default function AdminDashboard() {
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { label: 'Total Members', value: totalMembers,                                         emoji: '👥', accent: 'rgba(20,184,166,0.10)', border: 'rgba(20,184,166,0.20)' },
-          { label: 'Meal Rate',     value: `₹${activeSummary?.mealRate?.toFixed(2) || '0.00'}`, emoji: '📊', accent: 'rgba(99,102,241,0.10)', border: 'rgba(99,102,241,0.20)' },
-          { label: 'Manager',       value: rn(currentManager?.managerId?.name || 'None'),        emoji: '👑', accent: 'rgba(249,115,22,0.10)', border: 'rgba(249,115,22,0.20)' },
-        ].map(({ label, value, emoji, accent, border }) => (
-          <div key={label} className="rounded-2xl" style={{ background: accent, border: `1px solid ${border}` }}>
+          { label: 'Total Members', value: totalMembers,                                         emoji: '👥' },
+          { label: 'Meal Rate',     value: `₹${activeSummary?.mealRate?.toFixed(2) || '0.00'}`, emoji: '📊' },
+          { label: 'Manager',       value: rn(currentManager?.managerId?.name || 'None'),        emoji: '👑' },
+        ].map(({ label, value, emoji }) => (
+          <div key={label} className="rounded-2xl" style={glass}>
             <div className="px-3 pt-3 pb-2.5">
               <div className="text-xl mb-1.5 leading-none">{emoji}</div>
               <p className="text-sm font-bold text-white leading-tight tabular-nums truncate">{value}</p>
-              <p className="text-[10px] text-slate-400 mt-1 leading-tight">{label}</p>
+              <p className="text-[10px] text-slate-500 mt-1 leading-tight">{label}</p>
             </div>
           </div>
         ))}
