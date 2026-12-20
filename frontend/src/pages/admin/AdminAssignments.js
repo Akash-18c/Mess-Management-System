@@ -497,27 +497,45 @@ export default function AdminAssignments() {
                 <X size={16} />
               </button>
             </div>
-            <div className="px-5 py-5 space-y-4">
-              <p className="text-xs text-slate-400">Select a member who can access the settlement page for this month. Leave blank to allow only the assigned manager.</p>
-              <CustomSelect
-                value={accessId}
-                onChange={v => setAccessId(v)}
-                options={[
-                  { value: '', label: '— None (manager only) —' },
-                  ...members
-                    .filter(m => m._id !== accessModal?.managerId?._id)
-                    .map(m => ({
-                      value: m._id,
-                      label: rn(m.name) + (m.room ? ` · Room ${m.room}` : ''),
-                      icon: <span className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
-                        style={{ background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24' }}>
-                        {rn(m.name)?.[0]?.toUpperCase()}
-                      </span>,
-                    }))
-                ]}
-                placeholder="— None (manager only) —"
-                accent="#f59e0b"
-              />
+            <div className="px-5 py-5 space-y-3">
+              <p className="text-xs text-slate-400">Select a member who can access the settlement page for this month.</p>
+              <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+                {/* None option */}
+                <button type="button" onClick={() => setAccessId('')}
+                  className="w-full flex items-center gap-3 px-4 py-2.5"
+                  style={{ background: accessId === '' ? 'rgba(245,158,11,0.10)' : 'transparent', borderLeft: accessId === '' ? '2px solid #f59e0b' : '2px solid transparent', borderBottom: '1px solid rgba(255,255,255,0.06)', WebkitTapHighlightColor: 'transparent' }}>
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)' }}>
+                    <span className="text-[10px]">—</span>
+                  </div>
+                  <span className="text-sm font-medium" style={{ color: accessId === '' ? '#fbbf24' : '#94a3b8' }}>None (manager only)</span>
+                  {accessId === '' && <Check size={13} style={{ color: '#f59e0b', marginLeft: 'auto' }} />}
+                </button>
+                {/* All members */}
+                <div className="max-h-52 overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
+                  {members.map((m, i) => {
+                    const isSel = accessId === m._id;
+                    const isManager = m._id === accessModal?.managerId?._id;
+                    return (
+                      <button key={m._id} type="button" onClick={() => setAccessId(m._id)}
+                        className="w-full flex items-center gap-3 px-4 py-2.5"
+                        style={{ background: isSel ? 'rgba(245,158,11,0.10)' : 'transparent', borderLeft: isSel ? '2px solid #f59e0b' : '2px solid transparent', borderBottom: i < members.length - 1 ? '1px solid rgba(255,255,255,0.06)' : 'none', WebkitTapHighlightColor: 'transparent' }}>
+                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                          style={{ background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24' }}>
+                          {rn(m.name)?.[0]?.toUpperCase()}
+                        </div>
+                        <div className="flex-1 min-w-0 text-left">
+                          <span className="text-sm font-medium truncate block" style={{ color: isSel ? '#fbbf24' : '#e2e8f0' }}>
+                            {rn(m.name)}{m.room ? ` · Rm ${m.room}` : ''}
+                          </span>
+                          {isManager && <span className="text-[9px]" style={{ color: '#2dd4bf' }}>current manager</span>}
+                        </div>
+                        {isSel && <Check size={13} style={{ color: '#f59e0b', flexShrink: 0 }} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <div className="flex gap-3 pt-1">
                 <button onClick={() => setAccessModal(null)} className="btn-secondary flex-1 text-sm">Cancel</button>
                 <button onClick={handleSetAccess} disabled={accessLoading} className="btn-primary flex-1 text-sm">
