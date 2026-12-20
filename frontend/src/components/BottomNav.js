@@ -182,7 +182,7 @@ function DialItem({ tab, i, total, rm, onClose }) {
 
   return (
     <motion.button
-      onClick={() => { onClose(); navigate(tab.to); }}
+      onClick={() => { navigate(tab.to); onClose(); }}
       initial={{ opacity:0, y:14, scale:0.84 }}
       animate={{ opacity:1, y:0, scale:1,
         transition:{ ...DIAL_SPRING, delay: rm ? 0 : (total - 1 - i) * 0.05 } }}
