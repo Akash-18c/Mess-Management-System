@@ -144,7 +144,7 @@ export default function AdminAssignments() {
 
   const load = () => Promise.all([
     api.get('/admin/assignments').then(r => setAssignments(r.data)),
-    api.get('/admin/members').then(r => setMembers(r.data.filter(m => m.isActive && m.role !== 'admin'))),
+    api.get('/admin/members').then(r => setMembers(r.data.filter(m => m.isActive && m.role !== 'admin').sort((a,b) => rn(a.name).localeCompare(rn(b.name))))),
     api.get('/admin/months').then(r => setOpenPeriods(r.data.filter(m => m.isOpen && !m.isClosed))),
   ]);
   useEffect(() => { load(); }, []);
@@ -502,14 +502,19 @@ export default function AdminAssignments() {
               <CustomSelect
                 value={accessId}
                 onChange={v => setAccessId(v)}
-                options={[{ value: '', label: '— None (manager only) —' }, ...members.map(m => ({
-                  value: m._id,
-                  label: rn(m.name) + (m.room ? ` · Room ${m.room}` : ''),
-                  icon: <span className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
-                    style={{ background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24' }}>
-                    {rn(m.name)?.[0]?.toUpperCase()}
-                  </span>,
-                }))]}
+                options={[
+                  { value: '', label: '— None (manager only) —' },
+                  ...members
+                    .filter(m => m._id !== accessModal?.managerId?._id)
+                    .map(m => ({
+                      value: m._id,
+                      label: rn(m.name) + (m.room ? ` · Room ${m.room}` : ''),
+                      icon: <span className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                        style={{ background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24' }}>
+                        {rn(m.name)?.[0]?.toUpperCase()}
+                      </span>,
+                    }))
+                ]}
                 placeholder="— None (manager only) —"
                 accent="#f59e0b"
               />
