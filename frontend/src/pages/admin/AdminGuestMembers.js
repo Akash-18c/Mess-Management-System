@@ -8,9 +8,11 @@ import useAuthStore from '../../store/authStore';
 const now = new Date();
 
 const glass = {
-  background: 'rgba(15,20,35,0.85)',
-  border: '1px solid rgba(255,255,255,0.10)',
-  boxShadow: '0 4px 20px rgba(0,0,0,0.40)',
+  background: 'rgba(255,255,255,0.06)',
+  backdropFilter: 'blur(20px) saturate(1.4)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.4)',
 };
 const modalGlass = {
   background: 'rgba(10,15,30,0.97)',

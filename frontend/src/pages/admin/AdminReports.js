@@ -9,9 +9,17 @@ const COLORS = ['#22C55E','#F59E0B','#3B82F6','#EF4444','#8B5CF6','#EC4899','#14
 const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
 const fmt = (v) => `₹${(v || 0).toFixed(2)}`;
 
+const glass = {
+  background: 'rgba(255,255,255,0.06)',
+  backdropFilter: 'blur(20px) saturate(1.4)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.4)',
+};
+
 function StatCard({ label, value, color, icon: Icon, sub }) {
   return (
-    <div className="rounded-xl p-3 sm:p-4 flex items-start gap-3" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
+    <div className="rounded-xl p-3 sm:p-4 flex items-start gap-3" style={{ background: 'rgba(255,255,255,0.06)', backdropFilter: 'blur(20px) saturate(1.4)', WebkitBackdropFilter: 'blur(20px) saturate(1.4)', border: '1px solid rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.4)' }}>
       {Icon && (
         <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
           <Icon size={15} className={color} />
@@ -29,7 +37,7 @@ function StatCard({ label, value, color, icon: Icon, sub }) {
 function Section({ title, icon: Icon, iconColor = 'text-slate-400', children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="card overflow-hidden p-0">
+    <div className="rounded-2xl overflow-hidden p-0" style={glass}>
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4 text-left"
@@ -120,7 +128,7 @@ export default function AdminReports() {
       </div>
 
       {/* Selector */}
-      <div className="card">
+      <div className="rounded-2xl p-4" style={glass}>
         <div className="flex flex-wrap gap-3 items-end">
           <div className="relative" ref={dropRef}>
             <label className="label">Month &amp; Year</label>
@@ -180,7 +188,7 @@ export default function AdminReports() {
         <div className="space-y-4">
 
           {/* ── Month Header ── */}
-          <div className="card">
+          <div className="rounded-2xl p-4" style={glass}>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -437,7 +445,7 @@ export default function AdminReports() {
 
           {/* Empty state */}
           {!report.bills?.length && !report.groceries?.length && !report.others?.length && (
-            <div className="card text-center py-10">
+            <div className="rounded-2xl p-4 text-center py-10" style={glass}>
               <p className="text-slate-400">No data found for {MONTHS[month - 1]} {year}.</p>
             </div>
           )}

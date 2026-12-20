@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, History, LogOut, Receipt, UtensilsCrossed, Calculator } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
@@ -25,11 +25,7 @@ export default function MemberLayout() {
   const badges = useNavBadges();
   const mainRef = useRef(null);
   const { user, logout } = useAuthStore();
-  const location = useLocation();
-  const isDashboard = location.pathname === '/member';
-  const bgImg = isDashboard
-    ? 'https://i.pinimg.com/736x/5c/81/c6/5c81c6e3b20c9eff49e620d374219aa7.jpg'
-    : 'https://i.pinimg.com/736x/cb/bf/d3/cbbfd39dadfd8b995093957b46104141.jpg';
+  const bgImg = 'https://i.pinimg.com/736x/32/f3/26/32f32670296c26f915e7a6864ed4286b.jpg';
   const navigate = useNavigate();
   const handleLogout = async () => { await logout(); navigate('/login'); };
 
