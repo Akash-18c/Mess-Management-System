@@ -145,17 +145,21 @@ export default function Login() {
           style={{
             backgroundImage: `url('/login-bg-mobile.jpg')`,
             backgroundSize: 'cover',
-            backgroundPosition: 'center center',
+            backgroundPosition: 'center top',
             backgroundRepeat: 'no-repeat',
+            imageRendering: 'crisp-edges',
+            filter: 'contrast(1.08) saturate(1.15) brightness(0.92)',
+            transform: 'scale(1.04)',
+            transformOrigin: 'center top',
           }} />
-        {/* mobile: layered overlay — dark vignette + bottom fade for card readability */}
+        {/* mobile: layered overlay */}
         <div className="fixed inset-0 sm:hidden" style={{
           background:
             'linear-gradient(to bottom,' +
-            'rgba(0,0,0,0.18) 0%,' +
-            'rgba(0,0,0,0.08) 30%,' +
-            'rgba(0,0,0,0.45) 65%,' +
-            'rgba(2,8,20,0.82) 100%)',
+            'rgba(0,0,0,0.10) 0%,' +
+            'rgba(0,0,0,0.04) 25%,' +
+            'rgba(0,0,0,0.38) 60%,' +
+            'rgba(2,8,20,0.78) 100%)',
         }} />
         <div className="fixed inset-0 hidden sm:block"
           style={{ background: 'linear-gradient(160deg,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.08) 50%,rgba(0,0,0,0.22) 100%)' }} />
