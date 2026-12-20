@@ -265,6 +265,16 @@ router.get('/all-payments/:month/:year', async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// Settlement months for ex-manager (months where this user was assigned as manager)
+router.get('/settlement-months', async (req, res) => {
+  try {
+    const MonthAssignment = require('../models/MonthAssignment');
+    const assignments = await MonthAssignment.find({ managerId: req.user._id }).lean();
+    const months = assignments.map(a => ({ month: a.month, year: a.year }));
+    res.json({ months });
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
 // Manager's own assignment (so manager can edit even without an explicit open-month record)
 router.get('/my-assignment', async (req, res) => {
   try {

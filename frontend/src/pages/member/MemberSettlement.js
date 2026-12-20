@@ -44,7 +44,7 @@ export default function MemberSettlement() {
 
   useEffect(() => {
     if (!user?.id) return;
-    api.get(`/admin/settlement/has-data/${user.id}`)
+    api.get('/member/settlement-months')
       .then(r => {
         const list = r.data.months || [];
         setMonths(list);

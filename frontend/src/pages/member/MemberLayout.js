@@ -26,7 +26,7 @@ export default function MemberLayout() {
 
   useEffect(() => {
     if (!user?.id) return;
-    api.get(`/admin/settlement/has-data/${user.id}`)
+    api.get('/member/settlement-months')
       .then(r => setHasSettlement((r.data.months || []).length > 0))
       .catch(() => {});
   }, [user?.id]);
