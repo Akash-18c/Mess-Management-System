@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, UtensilsCrossed, ShoppingCart, CreditCard, FileText, LogOut, Menu, Receipt, Bike, Users } from 'lucide-react';
+import { LayoutDashboard, UtensilsCrossed, ShoppingCart, CreditCard, FileText, LogOut, Menu, Receipt, Bike, Users, Calculator } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import useMarketDutyNotifier from '../../hooks/useMarketDutyNotifier';
 import NotificationBell from '../../components/NotificationBell';
@@ -16,6 +16,7 @@ const links = [
   { to: '/manager/bills', icon: FileText, label: 'Bills' },
   { to: '/manager/market-duty', icon: Bike, label: 'Market Duty' },
   { to: '/manager/guests', icon: Users, label: 'Guest Members' },
+  { to: '/manager/settlement', icon: Calculator, label: 'Settlement' },
 ];
 
 export default function ManagerLayout() {

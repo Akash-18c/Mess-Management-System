@@ -33,6 +33,7 @@ const ManagerMarketDuty  = lazy(() => import('./pages/manager/ManagerMarketDuty'
 const ManagerBorrows     = lazy(() => import('./pages/manager/ManagerBorrows'));
 const ManagerRiceBag     = lazy(() => import('./pages/manager/ManagerRiceBag'));
 const ManagerGuestMembers = lazy(() => import('./pages/manager/ManagerGuestMembers'));
+const ManagerSettlement  = lazy(() => import('./pages/manager/ManagerSettlement'));
 const MemberLayout       = lazy(() => import('./pages/member/MemberLayout'));
 const MemberDashboard    = lazy(() => import('./pages/member/MemberDashboard'));
 const MemberHistory      = lazy(() => import('./pages/member/MemberHistory'));
@@ -163,6 +164,7 @@ export default function App() {
             <Route path="borrows" element={<ManagerBorrows />} />
             <Route path="rice-bag" element={<ManagerRiceBag />} />
             <Route path="guests" element={<ManagerGuestMembers />} />
+            <Route path="settlement" element={<ManagerSettlement />} />
           </Route>
 
           <Route path="/member" element={<ProtectedRoute roles={['member', 'manager', 'admin']}><MemberLayout /></ProtectedRoute>}>

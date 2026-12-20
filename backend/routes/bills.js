@@ -81,6 +81,57 @@ router.post('/generate/:month/:year', requireRole('admin', 'manager'), async (re
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// Settlement calculation for a month
+router.get('/settlement/:month/:year', requireRole('admin', 'manager'), async (req, res) => {
+  try {
+    const { month, year } = req.params;
+    const [bills, summary, masiRec] = await Promise.all([
+      Bill.find({ month, year }).populate('memberId', 'name room'),
+      MonthlySummary.findOne({ month, year }).lean(),
+      require('../models/MasiSalary').findOne({ month, year }).lean(),
+    ]);
+
+    // Previous month's balance (carry-forward)
+    let prevMonth = parseInt(month) - 1, prevYear = parseInt(year);
+    if (prevMonth === 0) { prevMonth = 12; prevYear -= 1; }
+    const prevSummary = await MonthlySummary.findOne({ month: prevMonth, year: prevYear }).lean();
+    const prevBalance = parseFloat((prevSummary?.messBalance || 0).toFixed(2));
+
+    const refundMembers = [];
+    const dueMembers = [];
+    let totalRefund = 0, totalDueCollected = 0;
+
+    bills.forEach(b => {
+      const due = b.dueAmount ?? 0;
+      const name = (() => { const m = b.memberId?.name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (b.memberId?.name || '—'); })();
+      if (due < 0) {
+        const refAmt = parseFloat(Math.abs(due).toFixed(2));
+        totalRefund += refAmt;
+        refundMembers.push({ name, room: b.memberId?.room, amount: refAmt });
+      } else if (due > 0) {
+        totalDueCollected += due;
+        dueMembers.push({ name, room: b.memberId?.room, amount: parseFloat(due.toFixed(2)) });
+      }
+    });
+
+    totalRefund = parseFloat(totalRefund.toFixed(2));
+    totalDueCollected = parseFloat(totalDueCollected.toFixed(2));
+
+    const messBalance = parseFloat((summary?.messBalance || 0).toFixed(2));
+    const availableBalance = parseFloat((messBalance + prevBalance).toFixed(2));
+    const balAfterRefund = parseFloat((availableBalance - totalRefund).toFixed(2));
+    const masiSalary = parseFloat((masiRec?.totalAmount || 0).toFixed(2));
+    const extraBalance = parseFloat((balAfterRefund - masiSalary).toFixed(2));
+
+    res.json({
+      messBalance, prevBalance, availableBalance,
+      totalDueCollected, totalRefund,
+      refundMembers, dueMembers,
+      balAfterRefund, masiSalary, extraBalance,
+    });
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
 router.get('/:memberId/:month/:year', async (req, res) => {
   try {
     const { memberId, month, year } = req.params;
