@@ -425,12 +425,18 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
     if (onRefresh) onRefresh();
   }, [month, year, onRefresh, loadOtherExpenses]);
 
+  const PROFILE_IMG = 'https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg';
+  const EXPENSIVE_IMG = 'https://i.pinimg.com/1200x/96/68/25/966825cfbb44d3abc52e519eba0060c8.jpg';
+
   const mealRateVal = liveSummary?.mealRate || mealRate || 0;
+  // avatarImg: expensive face when rate>=55, default profile otherwise
+  const avatarImg = mealRateVal >= 55 ? EXPENSIVE_IMG : PROFILE_IMG;
+  // rateImg: shown in the right "Messy Kitchen" box — expensive when >=55, happy when <48, chef icon otherwise
   const rateImg = mealRateVal > 0
     ? (mealRateVal >= 55
-        ? 'https://i.pinimg.com/1200x/96/68/25/966825cfbb44d3abc52e519eba0060c8.jpg'
+        ? EXPENSIVE_IMG
         : mealRateVal < 48
-        ? 'https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg'
+        ? PROFILE_IMG
         : null)
     : null;
 
@@ -521,8 +527,13 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl flex-shrink-0 overflow-hidden"
-              style={{ border: `1px solid ${roleAccent}44`, boxShadow: `0 0 12px ${roleAccent}22` }}>
-              <img src="https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg" alt="profile"
+              style={{
+                border: `1px solid ${mealRateVal >= 55 ? 'rgba(248,113,113,0.50)' : roleAccent + '44'}`,
+                boxShadow: mealRateVal >= 55
+                  ? '0 0 16px rgba(248,113,113,0.30)'
+                  : `0 0 12px ${roleAccent}22`,
+              }}>
+              <img src={avatarImg} alt="profile"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 14 }} />
             </div>
             <div>
@@ -535,13 +546,28 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
               }}>{realName}</h2>
               <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                 <span className="text-xs font-semibold" style={{ color: roleAccent }}>{roleBadgeLabel}</span>
-                {advancePaid != null && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                    style={{ background: 'rgba(96,165,250,0.12)', border: '1px solid rgba(96,165,250,0.22)', color: '#93c5fd' }}>
-                    Advance paid: ₹{Number(advancePaid).toFixed(2)}
-                  </span>
-                )}
               </div>
+              {advancePaid != null && Number(advancePaid) > 0 && (
+                <div className="flex items-center gap-1.5 mt-1.5"
+                  style={{
+                    display: 'inline-flex',
+                    background: 'linear-gradient(135deg, rgba(52,211,153,0.15) 0%, rgba(96,165,250,0.12) 100%)',
+                    border: '1px solid rgba(52,211,153,0.30)',
+                    borderRadius: 999,
+                    padding: '3px 10px 3px 6px',
+                    boxShadow: '0 0 10px rgba(52,211,153,0.12), inset 0 1px 0 rgba(255,255,255,0.10)',
+                  }}>
+                  <span style={{
+                    width: 18, height: 18, borderRadius: '50%',
+                    background: 'rgba(52,211,153,0.20)',
+                    border: '1px solid rgba(52,211,153,0.40)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 9, flexShrink: 0,
+                  }}>💰</span>
+                  <span style={{ fontSize: 10, color: 'rgba(148,163,184,0.70)', letterSpacing: 0.3 }}>Advance</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: '#34d399', letterSpacing: 0.2 }}>₹{Number(advancePaid).toFixed(2)}</span>
+                </div>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2 rounded-xl px-3 py-2"
