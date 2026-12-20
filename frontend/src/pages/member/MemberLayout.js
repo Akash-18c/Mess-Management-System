@@ -147,7 +147,7 @@ export default function MemberLayout() {
             { to:'/member/history',          icon:History,         label:'History' },
             { to:'/member/expenses-history', icon:Receipt,         label:'Expenses', badge:badges.expense },
           ]}
-          moreTabs={[{ to:'/member/settlement', icon:Calculator, label:'Settle', badge:badges.bill }]}
+          moreTabs={hasSettlement ? [{ to:'/member/settlement', icon:Calculator, label:'Settle', badge:badges.bill }] : []}
         />
       </div>
     </div>
