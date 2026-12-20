@@ -5,6 +5,8 @@ const useAuthStore = create((set) => ({
   user:  JSON.parse(localStorage.getItem('user')  || 'null'),
   token: localStorage.getItem('token') || null,
   logId: localStorage.getItem('logId') || null,
+  liveMealRate: 0,
+  setLiveMealRate: (rate) => set({ liveMealRate: rate }),
 
   login: (user, token, logId) => {
     localStorage.setItem('user',  JSON.stringify(user));

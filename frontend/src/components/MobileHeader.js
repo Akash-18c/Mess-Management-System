@@ -7,7 +7,12 @@ import NotificationBell from './NotificationBell';
 
 const rn = (n) => { const m = n?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (n || ''); };
 
-const PROFILE_IMG = 'https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg';
+const PROFILE_IMG  = 'https://i.pinimg.com/736x/db/56/4c/db564cf540741e6969c37758c306e1c0.jpg';
+const EXPENSIVE_IMG = 'https://i.pinimg.com/1200x/96/68/25/966825cfbb44d3abc52e519eba0060c8.jpg';
+
+function getProfileImg(rate) {
+  return rate >= 55 ? EXPENSIVE_IMG : PROFILE_IMG;
+}
 
 const GLASS = {
   background: 'rgba(255,255,255,0.10)',
@@ -21,7 +26,8 @@ const GLASS = {
 };
 
 export default function MobileHeader({ dashPath, accentColor, roleBadgeClass, roleLabel, scrolled }) {
-  const { user, logout } = useAuthStore();
+  const { user, logout, liveMealRate } = useAuthStore();
+  const profileImg = getProfileImg(liveMealRate);
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const popRef = useRef(null);
@@ -148,7 +154,7 @@ export default function MobileHeader({ dashPath, accentColor, roleBadgeClass, ro
             }}
           >
             <img
-              src={PROFILE_IMG}
+              src={profileImg}
               alt="profile"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
@@ -206,13 +212,15 @@ export default function MobileHeader({ dashPath, accentColor, roleBadgeClass, ro
                 <div style={{
                   width: 72, height: 72, borderRadius: '50%',
                   overflow: 'hidden',
-                  border: `3px solid ${accentColor}77`,
-                  boxShadow: `0 0 0 4px ${accentColor}22, 0 8px 24px rgba(0,0,0,0.45)`,
+                  border: `3px solid ${liveMealRate >= 55 ? 'rgba(248,113,113,0.70)' : accentColor + '77'}`,
+                  boxShadow: liveMealRate >= 55
+                    ? '0 0 0 4px rgba(248,113,113,0.18), 0 8px 24px rgba(0,0,0,0.45)'
+                    : `0 0 0 4px ${accentColor}22, 0 8px 24px rgba(0,0,0,0.45)`,
                   marginBottom: 12,
                   flexShrink: 0,
                 }}>
                   <img
-                    src={PROFILE_IMG}
+                    src={profileImg}
                     alt="profile"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />

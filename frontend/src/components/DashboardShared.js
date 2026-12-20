@@ -384,7 +384,7 @@ function IndividualCostTable({ individualCosts, mealRate, summary, totalCollecte
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 export default function DashboardShared({ summary, totalCollected, mealRate, totalAllMeals, individualCosts, canEditGas, role, selectedMonth, selectedYear, onRefresh, advancePaid }) {
-  const { user } = useAuthStore();
+  const { user, setLiveMealRate } = useAuthStore();
   const now   = new Date();
   const month = selectedMonth || now.getMonth() + 1;
   const year  = selectedYear  || now.getFullYear();
@@ -429,6 +429,9 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
   const EXPENSIVE_IMG = 'https://i.pinimg.com/1200x/96/68/25/966825cfbb44d3abc52e519eba0060c8.jpg';
 
   const mealRateVal = liveSummary?.mealRate || mealRate || 0;
+
+  useEffect(() => { setLiveMealRate(mealRateVal); }, [mealRateVal, setLiveMealRate]);
+
   // avatarImg: expensive face when rate>=55, default profile otherwise
   const avatarImg = mealRateVal >= 55 ? EXPENSIVE_IMG : PROFILE_IMG;
   // rateImg: shown in the right "Messy Kitchen" box — expensive when >=55, happy when <48, chef icon otherwise
@@ -544,28 +547,20 @@ export default function DashboardShared({ summary, totalCollected, mealRate, tot
                 background: 'linear-gradient(135deg,#ffffff 0%,#d1fae5 50%,#6ee7b7 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               }}>{realName}</h2>
-              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+              <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-xs font-semibold" style={{ color: roleAccent }}>{roleBadgeLabel}</span>
               </div>
               {advancePaid != null && Number(advancePaid) > 0 && (
-                <div className="flex items-center gap-1.5 mt-1.5"
-                  style={{
-                    display: 'inline-flex',
-                    background: 'linear-gradient(135deg, rgba(52,211,153,0.15) 0%, rgba(96,165,250,0.12) 100%)',
-                    border: '1px solid rgba(52,211,153,0.30)',
-                    borderRadius: 999,
-                    padding: '3px 10px 3px 6px',
-                    boxShadow: '0 0 10px rgba(52,211,153,0.12), inset 0 1px 0 rgba(255,255,255,0.10)',
-                  }}>
-                  <span style={{
-                    width: 18, height: 18, borderRadius: '50%',
-                    background: 'rgba(52,211,153,0.20)',
-                    border: '1px solid rgba(52,211,153,0.40)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 9, flexShrink: 0,
-                  }}>💰</span>
-                  <span style={{ fontSize: 10, color: 'rgba(148,163,184,0.70)', letterSpacing: 0.3 }}>Advance</span>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#34d399', letterSpacing: 0.2 }}>₹{Number(advancePaid).toFixed(2)}</span>
+                <div style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 5,
+                  background: 'rgba(52,211,153,0.10)',
+                  border: '1px solid rgba(52,211,153,0.25)',
+                  borderRadius: 999,
+                  padding: '3px 10px',
+                }}>
+                  <span style={{ fontSize: 10, color: 'rgba(148,163,184,0.60)', letterSpacing: 0.3 }}>Advance paid</span>
+                  <span style={{ width: 1, height: 10, background: 'rgba(52,211,153,0.30)', flexShrink: 0 }} />
+                  <span style={{ fontSize: 11, fontWeight: 700, color: '#34d399', letterSpacing: 0.2, tabularNums: true }}>₹{Number(advancePaid).toFixed(2)}</span>
                 </div>
               )}
             </div>
