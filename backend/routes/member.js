@@ -265,11 +265,13 @@ router.get('/all-payments/:month/:year', async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-// Settlement months for ex-manager (months where this user was assigned as manager)
+// Settlement months for ex-manager (months where this user was assigned as manager OR given settlement access)
 router.get('/settlement-months', async (req, res) => {
   try {
     const MonthAssignment = require('../models/MonthAssignment');
-    const assignments = await MonthAssignment.find({ managerId: req.user._id }).lean();
+    const assignments = await MonthAssignment.find({
+      $or: [{ managerId: req.user._id }, { settlementAccessId: req.user._id }]
+    }).lean();
     const months = assignments.map(a => ({ month: a.month, year: a.year }));
     res.json({ months });
   } catch (err) { res.status(500).json({ message: err.message }); }

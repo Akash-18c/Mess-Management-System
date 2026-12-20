@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Trash2, X, Pencil, UserCog, Sparkles, ChevronDown, Check, Calendar } from 'lucide-react';
+import { Plus, Trash2, X, Pencil, UserCog, Sparkles, ChevronDown, Check, Calendar, Calculator } from 'lucide-react';
 import api from '../../api';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -116,10 +116,13 @@ export default function AdminAssignments() {
   const [members,     setMembers]     = useState([]);
   const [openPeriods, setOpenPeriods] = useState([]);
   const [modal,       setModal]       = useState(false);
-  const [editing,     setEditing]     = useState(null); // period object being edited
+  const [editing,     setEditing]     = useState(null);
   const [form,        setForm]        = useState({ periodKey: '', managerId: '' });
   const [loading,     setLoading]     = useState(false);
   const [delConfirm,  setDelConfirm]  = useState(null);
+  const [accessModal, setAccessModal] = useState(null); // { month, year, current }
+  const [accessId,    setAccessId]    = useState('');
+  const [accessLoading, setAccessLoading] = useState(false);
 
   const fmtShort = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '?';
   const periodLabel = (p) => p.startDate && p.endDate
@@ -165,6 +168,18 @@ export default function AdminAssignments() {
 
   const openAdd  = () => { setEditing(null); setForm({ periodKey: '', managerId: '' }); setModal(true); };
   const openEdit = (a) => { setEditing(a); setForm({ periodKey: `${a.month}-${a.year}`, managerId: a.managerId?._id || '' }); setModal(true); };
+  const openAccess = (a) => { setAccessModal(a); setAccessId(a.settlementAccessId?._id || ''); };
+
+  const handleSetAccess = async () => {
+    if (!accessModal) return;
+    setAccessLoading(true);
+    try {
+      await api.put(`/admin/settlement/access/${accessModal.month}/${accessModal.year}`, { userId: accessId || null });
+      toast.success(accessId ? 'Settlement access granted' : 'Settlement access cleared');
+      setAccessModal(null); load();
+    } catch (err) { toast.error(err.response?.data?.message || 'Error'); }
+    finally { setAccessLoading(false); }
+  };
 
   const periodOpts = openPeriods.map(p => ({ value: `${p.month}-${p.year}`, label: periodLabel(p) }));
   const memberOpts = members.map(m => ({
@@ -241,6 +256,12 @@ export default function AdminAssignments() {
                         style={{ background: 'rgba(96,165,250,0.10)', border: '1px solid rgba(96,165,250,0.20)', WebkitTapHighlightColor: 'transparent' }}>
                         <Pencil size={13} className="text-blue-400" />
                       </button>
+                      <button onClick={() => openAccess(a)}
+                        className="w-8 h-8 rounded-xl flex items-center justify-center"
+                        style={{ background: a.settlementAccessId ? 'rgba(245,158,11,0.15)' : 'rgba(96,165,250,0.08)', border: a.settlementAccessId ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(96,165,250,0.15)', WebkitTapHighlightColor: 'transparent' }}
+                        title="Set Settlement Access">
+                        <Calculator size={13} style={{ color: a.settlementAccessId ? '#fbbf24' : '#60a5fa' }} />
+                      </button>
                       <button onClick={() => setDelConfirm(a)}
                         className="w-8 h-8 rounded-xl flex items-center justify-center"
                         style={{ background: 'rgba(248,113,113,0.10)', border: '1px solid rgba(248,113,113,0.20)', WebkitTapHighlightColor: 'transparent' }}>
@@ -299,6 +320,12 @@ export default function AdminAssignments() {
                             className="w-7 h-7 rounded-lg flex items-center justify-center"
                             style={{ background: 'rgba(96,165,250,0.10)', border: '1px solid rgba(96,165,250,0.20)', WebkitTapHighlightColor: 'transparent' }}>
                             <Pencil size={12} className="text-blue-400" />
+                          </button>
+                          <button onClick={() => openAccess(a)}
+                            className="w-7 h-7 rounded-lg flex items-center justify-center"
+                            style={{ background: a.settlementAccessId ? 'rgba(245,158,11,0.15)' : 'rgba(96,165,250,0.08)', border: a.settlementAccessId ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(96,165,250,0.15)', WebkitTapHighlightColor: 'transparent' }}
+                            title="Set Settlement Access">
+                            <Calculator size={12} style={{ color: a.settlementAccessId ? '#fbbf24' : '#60a5fa' }} />
                           </button>
                           <button onClick={() => setDelConfirm(a)}
                             className="w-7 h-7 rounded-lg flex items-center justify-center"
@@ -410,6 +437,56 @@ export default function AdminAssignments() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Settlement Access Modal */}
+      {accessModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          style={{ background: 'rgba(0,0,0,0.80)', backdropFilter: 'blur(8px)' }}>
+          <div className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl overflow-hidden" style={modalGlass}>
+            <div className="flex items-center justify-between px-5 py-4"
+              style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(245,158,11,0.04)' }}>
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+                  style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.25)' }}>
+                  <Calculator size={15} className="text-amber-400" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-white text-sm">Settlement Access</h2>
+                  <p className="text-[10px] text-slate-500">{MONTHS[accessModal.month - 1]} {accessModal.year} · who can view &amp; manage</p>
+                </div>
+              </div>
+              <button onClick={() => setAccessModal(null)}
+                className="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400"
+                style={{ background: 'rgba(255,255,255,0.06)', WebkitTapHighlightColor: 'transparent' }}>
+                <X size={16} />
+              </button>
+            </div>
+            <div className="px-5 py-5 space-y-4">
+              <p className="text-xs text-slate-400">Select a member who can access the settlement page for this month. Leave blank to allow only the assigned manager.</p>
+              <CustomSelect
+                value={accessId}
+                onChange={v => setAccessId(v)}
+                options={[{ value: '', label: '— None (manager only) —' }, ...members.map(m => ({
+                  value: m._id,
+                  label: rn(m.name) + (m.room ? ` · Room ${m.room}` : ''),
+                  icon: <span className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                    style={{ background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24' }}>
+                    {rn(m.name)?.[0]?.toUpperCase()}
+                  </span>,
+                }))]}
+                placeholder="— None (manager only) —"
+                accent="#f59e0b"
+              />
+              <div className="flex gap-3 pt-1">
+                <button onClick={() => setAccessModal(null)} className="btn-secondary flex-1 text-sm">Cancel</button>
+                <button onClick={handleSetAccess} disabled={accessLoading} className="btn-primary flex-1 text-sm">
+                  {accessLoading ? 'Saving…' : 'Save'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

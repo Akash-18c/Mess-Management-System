@@ -6,6 +6,7 @@ const monthAssignmentSchema = new mongoose.Schema({
   managerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   assignedAt: { type: Date, default: Date.now },
+  settlementAccessId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }, // who can access settlement page for this month
 }, { timestamps: true });
 
 monthAssignmentSchema.index({ month: 1, year: 1 }, { unique: true });

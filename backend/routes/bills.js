@@ -83,11 +83,13 @@ router.post('/generate/:month/:year', requireRole('admin', 'manager'), async (re
 
 // Settlement calculation for a month (also accessible to ex-managers who are now members)
 router.get('/settlement/:month/:year', async (req, res) => {
-  // Members can only access months where they were the manager
+  // Members can only access months where they were the manager OR have been granted settlement access
   if (req.user.role === 'member') {
     const MonthAssignment = require('../models/MonthAssignment');
-    const assignment = await MonthAssignment.findOne({ month: req.params.month, year: req.params.year, managerId: req.user._id }).lean();
-    if (!assignment) return res.status(403).json({ message: 'Forbidden' });
+    const assignment = await MonthAssignment.findOne({ month: req.params.month, year: req.params.year }).lean();
+    const isManager = assignment?.managerId?.toString() === req.user._id.toString();
+    const hasAccess = assignment?.settlementAccessId?.toString() === req.user._id.toString();
+    if (!isManager && !hasAccess) return res.status(403).json({ message: 'Forbidden' });
   }
   try {
     const { month, year } = req.params;
@@ -145,12 +147,14 @@ router.get('/settlement/:month/:year', async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-// Toggle settlement checklist — also accessible to ex-managers (members who managed that month)
+// Toggle settlement checklist — also accessible to ex-managers (members who managed that month) or have settlement access
 router.patch('/settlement/check/:month/:year/:memberId', async (req, res) => {
   if (req.user.role === 'member') {
     const MonthAssignment = require('../models/MonthAssignment');
-    const assignment = await MonthAssignment.findOne({ month: req.params.month, year: req.params.year, managerId: req.user._id }).lean();
-    if (!assignment) return res.status(403).json({ message: 'Forbidden' });
+    const assignment = await MonthAssignment.findOne({ month: req.params.month, year: req.params.year }).lean();
+    const isManager = assignment?.managerId?.toString() === req.user._id.toString();
+    const hasAccess = assignment?.settlementAccessId?.toString() === req.user._id.toString();
+    if (!isManager && !hasAccess) return res.status(403).json({ message: 'Forbidden' });
   }
   try {
     const { month, year, memberId } = req.params;

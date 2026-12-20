@@ -59,6 +59,20 @@ router.delete('/settlement/:month/:year', async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// --- Set who can access settlement for a month ---
+router.put('/settlement/access/:month/:year', async (req, res) => {
+  try {
+    const { userId } = req.body; // null to clear
+    const assignment = await MonthAssignment.findOneAndUpdate(
+      { month: parseInt(req.params.month), year: parseInt(req.params.year) },
+      { settlementAccessId: userId || null },
+      { new: true }
+    ).populate('settlementAccessId', 'name');
+    if (!assignment) return res.status(404).json({ message: 'No assignment for this month' });
+    res.json(assignment);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
 // --- Check if a user has any settlement data (for ex-manager member page) ---
 router.get('/settlement/has-data/:userId', async (req, res) => {
   try {
@@ -162,6 +176,7 @@ router.get('/assignments', async (req, res) => {
     const assignments = await MonthAssignment.find()
       .populate('managerId', 'name email')
       .populate('assignedBy', 'name')
+      .populate('settlementAccessId', 'name')
       .sort({ year: -1, month: -1 });
     res.json(assignments);
   } catch (err) { res.status(500).json({ message: err.message }); }
