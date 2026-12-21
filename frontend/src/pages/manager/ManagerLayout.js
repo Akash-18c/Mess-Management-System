@@ -51,7 +51,7 @@ export default function ManagerLayout() {
       {/* Background image */}
       <div aria-hidden="true" style={{ position:'fixed', inset:0, zIndex:0, pointerEvents:'none',
         backgroundImage:`url(${bgImg})`, backgroundSize:'cover', backgroundPosition:'center',
-        filter:'brightness(0.18)', transition:'background-image 0.4s' }} />
+        filter:'brightness(0.42) blur(3px)', transition:'background-image 0.4s', transform:'scale(1.04)' }} />
       <div aria-hidden="true" style={{ position:'fixed', inset:0, zIndex:0, pointerEvents:'none',
         background:'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.55) 100%)' }} />
 
