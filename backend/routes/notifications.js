@@ -40,12 +40,16 @@ router.get('/', async (req, res) => {
     const now = new Date();
     const month = now.getMonth() + 1;
     const year  = now.getFullYear();
-    const notes = await Notification.find({ month, year })
+    const uid = req.user._id;
+    // Show broadcast (targetUserId null) + notifications targeted to this user
+    const notes = await Notification.find({
+      month, year,
+      $or: [{ targetUserId: null }, { targetUserId: uid }],
+    })
       .sort({ createdAt: -1 })
       .limit(100)
       .lean();
-    const uid = req.user._id.toString();
-    res.json(notes.map(n => ({ ...n, isRead: n.readBy.map(String).includes(uid) })));
+    res.json(notes.map(n => ({ ...n, isRead: n.readBy.map(String).includes(uid.toString()) })));
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 

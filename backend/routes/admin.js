@@ -63,12 +63,36 @@ router.delete('/settlement/:month/:year', async (req, res) => {
 router.put('/settlement/access/:month/:year', async (req, res) => {
   try {
     const { userId } = req.body; // null to clear
+    const month = parseInt(req.params.month);
+    const year  = parseInt(req.params.year);
     const assignment = await MonthAssignment.findOneAndUpdate(
-      { month: parseInt(req.params.month), year: parseInt(req.params.year) },
+      { month, year },
       { settlementAccessId: userId || null },
       { new: true }
     ).populate('settlementAccessId', 'name');
     if (!assignment) return res.status(404).json({ message: 'No assignment for this month' });
+    if (userId) {
+      const { sendPushToUser } = require('../utils/notify');
+      const Notification = require('../models/Notification');
+      const monthName = new Date(year, month - 1, 1).toLocaleString('en', { month: 'long' });
+      const memberName = assignment.settlementAccessId?.name || '';
+      const rn = n => { const m = n?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (n || ''); };
+      await Notification.create({
+        targetUserId: userId,
+        message: `Admin granted you settlement access for ${monthName} ${year}. You can now view your settlement.`,
+        category: 'bill',
+        actorName: 'Admin',
+        actorRole: 'admin',
+        month, year,
+        expiresAt: new Date(year, month, 1),
+      });
+      await sendPushToUser(userId, {
+        title: '📊 Settlement Access Granted',
+        body: `You can now view your settlement for ${monthName} ${year}`,
+        tag: 'bill',
+        url: '/member/settlement',
+      });
+    }
     res.json(assignment);
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
