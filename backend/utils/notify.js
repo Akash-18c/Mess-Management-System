@@ -92,7 +92,7 @@ async function pushPaymentNotification({ user, memberId, memberName, amount, mon
 }
 
 // Expense notification → to ALL members
-async function pushExpenseNotification({ user, item, amount, category, month, year }) {
+async function pushExpenseNotification({ user, item, amount, category, meal, month, year }) {
   try {
     const now = new Date();
     const m = month || (now.getMonth() + 1);
@@ -100,11 +100,29 @@ async function pushExpenseNotification({ user, item, amount, category, month, ye
     const expiresAt = new Date(y, m, 1, 0, 0, 0);
     const actorName = rn(user.name);
 
-    await Notification.create({ message: `${actorName} added ${category} expense: ${item} (₹${amount})`, category: 'expense', actorName, actorRole: user.role, month: m, year: y, expiresAt });
+    // Pick emoji + title based on category/meal
+    let emoji, title, bodyPrefix;
+    if (category === 'grocery') {
+      const isLunch = (meal || '').toLowerCase() === 'lunch';
+      emoji      = isLunch ? '☀️' : '🌙';
+      title      = isLunch ? '☀️ Lunch Expense Added' : '🌙 Dinner Expense Added';
+      bodyPrefix = isLunch ? 'Lunch' : 'Dinner';
+    } else if (category === 'Gas Cylinder') {
+      emoji = '🔥'; title = '🔥 Gas Cylinder Added'; bodyPrefix = 'Gas Cylinder';
+    } else if (category === 'Rice Bag') {
+      emoji = '🌾'; title = '🌾 Rice Bag Added'; bodyPrefix = 'Rice Bag';
+    } else {
+      emoji = '📦'; title = '📦 Other Expense Added'; bodyPrefix = category || 'Other';
+    }
+
+    await Notification.create({
+      message: `${actorName} added ${bodyPrefix} expense: ${item} (₹${amount})`,
+      category: 'expense', actorName, actorRole: user.role, month: m, year: y, expiresAt,
+    });
 
     await sendPushToAll({
-      title: '🛒 New Expense Added',
-      body: `${item} — ₹${amount} added to mess expenses`,
+      title,
+      body: `${item} — ₹${amount}`,
       tag: 'expense',
       url: '/member/expenses-history',
     });
