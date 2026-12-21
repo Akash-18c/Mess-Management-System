@@ -75,21 +75,24 @@ router.put('/settlement/access/:month/:year', async (req, res) => {
       const { sendPushToUser } = require('../utils/notify');
       const Notification = require('../models/Notification');
       const monthName = new Date(year, month - 1, 1).toLocaleString('en', { month: 'long' });
-      const memberName = assignment.settlementAccessId?.name || '';
-      const rn = n => { const m = n?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (n || ''); };
+      const now = new Date();
+      const curMonth = now.getMonth() + 1;
+      const curYear  = now.getFullYear();
+      const expiresAt = new Date(curYear, curMonth, 1); // expires end of current month
       await Notification.create({
         targetUserId: userId,
-        message: `Admin granted you settlement access for ${monthName} ${year}. You can now view your settlement.`,
+        message: `Admin granted you settlement access for ${monthName} ${year}. Tap to view your settlement.`,
         category: 'bill',
         actorName: 'Admin',
         actorRole: 'admin',
-        month, year,
-        expiresAt: new Date(year, month, 1),
+        month: curMonth,
+        year: curYear,
+        expiresAt,
       });
       await sendPushToUser(userId, {
         title: '📊 Settlement Access Granted',
-        body: `You can now view your settlement for ${monthName} ${year}`,
-        tag: 'bill',
+        body: `You can now view your ${monthName} ${year} settlement`,
+        tag: 'settlement',
         url: '/member/settlement',
       });
     }
