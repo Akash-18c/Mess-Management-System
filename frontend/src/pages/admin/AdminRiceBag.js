@@ -1,17 +1,47 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { Pencil, X } from 'lucide-react';
+import { Pencil, X, Wheat } from 'lucide-react';
 import api from '../../api';
 
 const now = new Date();
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const glass = {
+  background: 'rgba(255,255,255,0.06)',
+  backdropFilter: 'blur(20px) saturate(1.4)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.4)',
+};
+
+const modalGlass = {
+  background: 'rgba(10,15,30,0.96)',
+  backdropFilter: 'blur(48px)',
+  WebkitBackdropFilter: 'blur(48px)',
+  border: '1px solid rgba(255,255,255,0.14)',
+  boxShadow: '0 24px 64px rgba(0,0,0,0.7)',
+};
+
+const inputStyle = {
+  background: 'rgba(255,255,255,0.07)',
+  border: '1px solid rgba(255,255,255,0.16)',
+  color: '#fff',
+  borderRadius: '12px',
+  padding: '11px 14px',
+  fontSize: '14px',
+  width: '100%',
+  outline: 'none',
+};
+
+const ACCENT = { color: '#fbbf24', bg: 'rgba(251,191,36,0.18)', border: 'rgba(251,191,36,0.40)' };
 
 export default function AdminRiceBag() {
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year, setYear] = useState(now.getFullYear());
-  const [entries, setEntries] = useState([]);
+  const [month,     setMonth]     = useState(now.getMonth() + 1);
+  const [year,      setYear]      = useState(now.getFullYear());
+  const [entries,   setEntries]   = useState([]);
   const [editEntry, setEditEntry] = useState(null);
-  const [form, setForm] = useState({ status: 'Due', description: '' });
-  const [loading, setLoading] = useState(false);
+  const [form,      setForm]      = useState({ status: 'Due', description: '' });
+  const [loading,   setLoading]   = useState(false);
 
   const load = useCallback(() => {
     api.get(`/ricebag/${month}/${year}`).then(r => setEntries(r.data)).catch(() => {});
@@ -31,106 +61,150 @@ export default function AdminRiceBag() {
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Error');
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   const total = entries.reduce((s, e) => s + e.price, 0);
-  const due = entries.filter(e => e.status === 'Due').reduce((s, e) => s + e.price, 0);
-
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const due   = entries.filter(e => e.status === 'Due').reduce((s, e) => s + e.price, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Rice Bag</h1>
-          <p className="text-slate-400 text-sm">View & update payment status</p>
-        </div>
-        <div className="flex gap-2">
-          <select className="input w-28" value={month} onChange={e => setMonth(+e.target.value)}>
-            {months.map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
-          </select>
-          <input className="input w-24" type="number" value={year} onChange={e => setYear(+e.target.value)} />
-        </div>
-      </div>
+    <div className="space-y-4">
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="card border border-amber-500/20">
-          <p className="text-slate-400 text-xs mb-1">Total Entries</p>
-          <p className="text-xl font-bold text-amber-400">{entries.length}</p>
-        </div>
-        <div className="card border border-green-500/20">
-          <p className="text-slate-400 text-xs mb-1">Total Spent</p>
-          <p className="text-xl font-bold text-green-400">₹{total.toFixed(2)}</p>
-        </div>
-        <div className="card border border-red-500/20">
-          <p className="text-slate-400 text-xs mb-1">Due Amount</p>
-          <p className="text-xl font-bold text-red-400">₹{due.toFixed(2)}</p>
-        </div>
-      </div>
-
-      <div className="card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-              <th className="text-left py-2 px-3 font-medium" style={{ color: '#4a5a7a' }}>Date</th>
-              <th className="text-left py-2 px-3 font-medium" style={{ color: '#4a5a7a' }}>Description</th>
-              <th className="text-right py-2 px-3 font-medium" style={{ color: '#4a5a7a' }}>Price</th>
-              <th className="text-center py-2 px-3 font-medium" style={{ color: '#4a5a7a' }}>Status</th>
-              <th className="text-left py-2 px-3 font-medium hidden sm:table-cell" style={{ color: '#4a5a7a' }}>Added By</th>
-              <th className="text-right py-2 px-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.map(e => (
-              <tr key={e._id} className="transition-colors"
-                style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
-                onMouseEnter={ev => ev.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
-                onMouseLeave={ev => ev.currentTarget.style.background = 'transparent'}
-              >
-                <td className="py-2.5 px-3 text-slate-300">{new Date(e.date).toLocaleDateString('en-IN')}</td>
-                <td className="py-2.5 px-3 text-white">{e.description || '—'}</td>
-                <td className="py-2.5 px-3 text-right text-amber-400 font-medium">₹{e.price.toFixed(2)}</td>
-                <td className="py-2.5 px-3 text-center">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${e.status === 'Paid' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                    {e.status}
-                  </span>
-                </td>
-                <td className="py-2.5 px-3 text-slate-400 hidden sm:table-cell">{e.addedBy?.name || '—'}</td>
-                <td className="py-2.5 px-3 text-right">
-                  <button onClick={() => openEdit(e)} className="p-1.5 text-blue-400 hover:bg-blue-500/10 rounded-lg"><Pencil size={14} /></button>
-                </td>
-              </tr>
-            ))}
-            {entries.length === 0 && <tr><td colSpan={6} className="py-8 text-center text-slate-500">No rice bag entries</td></tr>}
-          </tbody>
-        </table>
-      </div>
-
-      {editEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)' }}>
-          <div className="w-full max-w-sm rounded-2xl overflow-hidden" style={{ background: 'linear-gradient(135deg, #0d1528 0%, #0a1020 100%)', border: '1px solid rgba(255,255,255,0.10)', boxShadow: '0 32px 80px rgba(0,0,0,0.8)' }}>
-            <div className="flex items-center justify-between p-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-              <h2 className="font-semibold text-white">Update Entry</h2>
-              <button onClick={() => setEditEntry(null)} className="text-slate-400 hover:text-white"><X size={18} /></button>
+      {/* Header */}
+      <div className="rounded-2xl p-4" style={glass}>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0"
+              style={{ background: ACCENT.bg, border: `1px solid ${ACCENT.border}` }}>
+              <Wheat size={20} style={{ color: ACCENT.color }} />
             </div>
-            <form onSubmit={handleUpdate} className="p-5 space-y-4">
-              <div>
-                <label className="label">Description</label>
-                <input className="input" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+            <div>
+              <h1 className="font-bold text-white text-base">Rice Bag</h1>
+              <p className="text-slate-400 text-xs">View &amp; update payment status</p>
+            </div>
+          </div>
+          {/* Month / Year selectors */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="glass-select-wrap" style={{ minWidth: 80 }}>
+              <select className="glass-select" style={{ padding: '8px 32px 8px 12px', fontSize: '13px', width: 'auto' }}
+                value={month} onChange={e => setMonth(+e.target.value)}>
+                {MONTHS.map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
+              </select>
+            </div>
+            <div className="glass-select-wrap" style={{ minWidth: 76 }}>
+              <select className="glass-select" style={{ padding: '8px 32px 8px 12px', fontSize: '13px', width: 'auto' }}
+                value={year} onChange={e => setYear(+e.target.value)}>
+                {[year - 1, year, year + 1].map(y => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Summary */}
+      {entries.length > 0 && (
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { label: 'Entries', value: entries.length,       color: ACCENT.color, border: ACCENT.border },
+            { label: 'Total',   value: `₹${total.toFixed(0)}`, color: '#34d399', border: 'rgba(52,211,153,0.30)' },
+            { label: 'Due',     value: `₹${due.toFixed(0)}`,   color: '#f87171', border: 'rgba(248,113,113,0.30)' },
+          ].map(({ label, value, color, border }) => (
+            <div key={label} className="rounded-2xl p-3 text-center" style={{ ...glass, border: `1px solid ${border}` }}>
+              <p className="text-xs text-slate-500 mb-1 uppercase tracking-wide">{label}</p>
+              <p className="text-lg font-bold" style={{ color }}>{value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* List */}
+      {entries.length === 0 ? (
+        <div className="rounded-2xl p-12 text-center" style={glass}>
+          <Wheat size={36} className="text-slate-500 mx-auto mb-3" />
+          <p className="text-white font-semibold text-sm">No rice bag entries</p>
+          <p className="text-slate-500 text-xs mt-1">Entries added by manager will appear here</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {entries.map((e) => (
+            <div key={e._id} className="rounded-2xl px-4 py-3 flex items-center gap-3" style={glass}>
+              <div className="flex-1 min-w-0">
+                <p className="text-white font-semibold text-sm">{e.description || '—'}</p>
+                <p className="text-slate-400 text-xs mt-0.5">
+                  {new Date(e.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {e.addedBy?.name && <span className="text-slate-500"> · {e.addedBy.name}</span>}
+                </p>
               </div>
+              <span className={`text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0 ${
+                e.status === 'Paid'
+                  ? 'bg-green-500/15 text-green-400 border border-green-500/25'
+                  : 'bg-red-500/15 text-red-400 border border-red-500/25'
+              }`}>{e.status}</span>
+              <span className="text-base font-bold flex-shrink-0" style={{ color: ACCENT.color }}>₹{e.price.toFixed(0)}</span>
+              <button onClick={() => openEdit(e)}
+                className="w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 flex-shrink-0"
+                style={{ background: 'rgba(96,165,250,0.15)', border: '1px solid rgba(96,165,250,0.30)', color: '#60a5fa' }}>
+                <Pencil size={13} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editEntry && (
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center"
+          style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)' }}>
+          <div className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl overflow-hidden" style={modalGlass}>
+            <div className="flex items-center justify-between px-5 py-4"
+              style={{ borderBottom: '1px solid rgba(255,255,255,0.10)' }}>
+              <h2 className="font-bold text-white text-sm">Update Entry</h2>
+              <button onClick={() => setEditEntry(null)}
+                className="w-8 h-8 flex items-center justify-center rounded-xl"
+                style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', color: '#94a3b8' }}>
+                <X size={15} />
+              </button>
+            </div>
+            <form onSubmit={handleUpdate} className="px-5 py-4 space-y-4">
               <div>
-                <label className="label">Status</label>
-                <select className="input" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
-                  <option value="Due">Due</option>
-                  <option value="Paid">Paid</option>
-                </select>
+                <label className="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1.5 block">Description</label>
+                <input style={inputStyle} value={form.description}
+                  onChange={e => setForm({ ...form, description: e.target.value })} />
               </div>
-              <div className="flex gap-3 pt-2">
-                <button type="button" onClick={() => setEditEntry(null)} className="btn-secondary flex-1">Cancel</button>
-                <button type="submit" className="btn-primary flex-1" disabled={loading}>{loading ? 'Saving...' : 'Update'}</button>
+              {/* Status toggle */}
+              <div>
+                <label className="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-2 block">Status</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {['Due', 'Paid'].map(s => (
+                    <button key={s} type="button" onClick={() => setForm({ ...form, status: s })}
+                      className="py-3 rounded-xl text-sm font-bold active:scale-95 transition-all"
+                      style={{
+                        background: form.status === s
+                          ? (s === 'Paid' ? 'rgba(52,211,153,0.18)' : 'rgba(248,113,113,0.18)')
+                          : 'rgba(255,255,255,0.05)',
+                        border: form.status === s
+                          ? (s === 'Paid' ? '1px solid rgba(52,211,153,0.45)' : '1px solid rgba(248,113,113,0.45)')
+                          : '1px solid rgba(255,255,255,0.10)',
+                        color: form.status === s
+                          ? (s === 'Paid' ? '#34d399' : '#f87171')
+                          : '#64748b',
+                      }}>
+                      {s === 'Paid' ? '✓ Paid' : '⏳ Due'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-3 pt-1">
+                <button type="button" onClick={() => setEditEntry(null)}
+                  className="flex-1 py-3 rounded-xl text-sm font-bold active:scale-95"
+                  style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.14)', color: '#94a3b8' }}>
+                  Cancel
+                </button>
+                <button type="submit" disabled={loading}
+                  className="flex-1 py-3 rounded-xl text-sm font-bold active:scale-95"
+                  style={{ background: ACCENT.bg, border: `1px solid ${ACCENT.border}`, color: ACCENT.color, opacity: loading ? 0.7 : 1 }}>
+                  {loading ? 'Saving…' : 'Update'}
+                </button>
               </div>
             </form>
           </div>

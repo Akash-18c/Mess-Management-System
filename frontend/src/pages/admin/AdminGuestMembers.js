@@ -172,15 +172,19 @@ export default function AdminGuestMembers() {
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {/* Month selector */}
-            <select value={selMonth} onChange={e => setSelMonth(+e.target.value)}
-              style={{ ...inputStyle, width: 'auto', padding: '8px 12px', fontSize: '13px' }}>
-              {MONTHS.map((m, i) => <option key={i} value={i+1}>{m}</option>)}
-            </select>
+            <div className="glass-select-wrap" style={{ minWidth: 90 }}>
+              <select className="glass-select" style={{ padding: '8px 32px 8px 12px', fontSize: '13px', width: 'auto' }}
+                value={selMonth} onChange={e => setSelMonth(+e.target.value)}>
+                {MONTHS.map((m, i) => <option key={i} value={i+1}>{m}</option>)}
+              </select>
+            </div>
             {/* Year selector */}
-            <select value={selYear} onChange={e => setSelYear(+e.target.value)}
-              style={{ ...inputStyle, width: 'auto', padding: '8px 12px', fontSize: '13px' }}>
-              {years.map(y => <option key={y} value={y}>{y}</option>)}
-            </select>
+            <div className="glass-select-wrap" style={{ minWidth: 80 }}>
+              <select className="glass-select" style={{ padding: '8px 32px 8px 12px', fontSize: '13px', width: 'auto' }}
+                value={selYear} onChange={e => setSelYear(+e.target.value)}>
+                {years.map(y => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
             <button onClick={openAddGuest}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold active:scale-95 transition-transform flex-shrink-0"
               style={{ background: ACCENT.bg, border: `1px solid ${ACCENT.border}`, color: ACCENT.color, boxShadow: '0 0 16px rgba(16,185,129,0.15)' }}>

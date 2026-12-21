@@ -118,8 +118,10 @@ function MealBlock({ meal, duties, day, onAdd, onEdit, onDelete, onSend }) {
 
 // Bottom-sheet modal
 const selectStyle = {
-  background: 'rgba(255,255,255,0.06)',
-  border: '1px solid rgba(255,255,255,0.14)',
+  background: 'rgba(255,255,255,0.07)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(255,255,255,0.16)',
   color: '#fff',
   borderRadius: '12px',
   padding: '11px 36px 11px 13px',

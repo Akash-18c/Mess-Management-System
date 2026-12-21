@@ -366,10 +366,12 @@ export default function ManagerPayments() {
               {/* Member */}
               <div>
                 <label className="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1.5 block">Member</label>
-                <select style={inputStyle} value={form.memberId} onChange={e => f({ memberId: e.target.value })} required>
-                  <option value="">Select member…</option>
-                  {members.map(m => <option key={m._id} value={m._id}>{rn(m.name)}</option>)}
-                </select>
+                <div className="glass-select-wrap">
+                  <select className="glass-select" value={form.memberId} onChange={e => f({ memberId: e.target.value })} required>
+                    <option value="">Select member…</option>
+                    {members.map(m => <option key={m._id} value={m._id}>{rn(m.name)}</option>)}
+                  </select>
+                </div>
               </div>
 
               {/* Payment Method */}

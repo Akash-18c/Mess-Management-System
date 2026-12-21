@@ -406,13 +406,12 @@ export default function AdminMembers() {
                 </div>
                 <div>
                   <label className="label text-xs flex items-center gap-1"><ShieldCheck size={12} />Role</label>
-                  <div className="relative">
-                    <select className="input appearance-none pr-8 cursor-pointer" value={form.role} onChange={e => setForm({...form, role: e.target.value})}>
+                  <div className="glass-select-wrap">
+                    <select className="glass-select" value={form.role} onChange={e => setForm({...form, role: e.target.value})}>
                       <option value="member">Member</option>
                       <option value="manager">Manager</option>
                       <option value="admin">Admin</option>
                     </select>
-                    <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">▾</div>
                   </div>
                 </div>
               </div>

@@ -342,8 +342,8 @@ export default function AdminMonths() {
                   {modal === 'edit' ? 'Reassign Manager' : 'Assign Manager'}
                   <span className="text-slate-600 font-normal ml-1">(optional)</span>
                 </label>
-                <div className="relative">
-                  <select className="input appearance-none pr-8 cursor-pointer" value={form.managerId}
+                <div className="glass-select-wrap">
+                  <select className="glass-select" value={form.managerId}
                     onChange={e => setForm({ ...form, managerId: e.target.value })}>
                     <option value="">— No Manager —</option>
                     {members.map(m => (
@@ -352,7 +352,6 @@ export default function AdminMonths() {
                       </option>
                     ))}
                   </select>
-                  <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">▾</div>
                 </div>
               </div>
 
