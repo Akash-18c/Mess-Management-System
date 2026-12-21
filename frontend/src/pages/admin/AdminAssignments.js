@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Trash2, X, Pencil, UserCog, Sparkles, Calendar, Calculator } from 'lucide-react';
+import { Plus, Trash2, X, Pencil, UserCog, Sparkles, Calendar, Calculator, Check } from 'lucide-react';
 import GlassSelect from '../../components/GlassSelect';
 import api from '../../api';
 
