@@ -14,23 +14,34 @@ export default function usePushSubscription(user) {
 
     async function subscribe() {
       try {
-        const reg = await navigator.serviceWorker.ready;
-        // Ask permission only if not already granted
+        // Wait for SW to be ready with a timeout
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('SW timeout')), 10000)),
+        ]);
+
         if (Notification.permission === 'denied') return;
         if (Notification.permission === 'default') {
           const perm = await Notification.requestPermission();
           if (perm !== 'granted') return;
         }
+
         const { data } = await api.get('/notifications/vapid-key');
-        const existing = await reg.pushManager.getSubscription();
-        const sub = existing || await reg.pushManager.subscribe({
+        if (!data.publicKey) return;
+
+        // Always re-subscribe to ensure fresh subscription is saved
+        let sub = await reg.pushManager.getSubscription();
+        if (sub) await sub.unsubscribe();
+        sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(data.publicKey),
         });
         await api.post('/notifications/push-subscribe', { subscription: sub.toJSON() });
-      } catch { /* non-critical */ }
+      } catch (err) {
+        console.error('[Push] subscription failed:', err);
+      }
     }
 
     subscribe();
-  }, [user?._id]); // re-run only when user changes
+  }, [user?._id]);
 }

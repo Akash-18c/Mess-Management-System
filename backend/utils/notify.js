@@ -15,25 +15,29 @@ const CATEGORY_ICONS = {
 
 async function sendPushToAll({ title, body, tag, url = '/' }) {
   try {
-    if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return;
+    if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+      console.log('[Push] VAPID keys not set, skipping push');
+      return;
+    }
     webpush.setVapidDetails(
       process.env.VAPID_EMAIL || 'mailto:admin@example.com',
       process.env.VAPID_PUBLIC_KEY,
       process.env.VAPID_PRIVATE_KEY
     );
     const subs = await PushSubscription.find({}).lean();
+    console.log(`[Push] Sending to ${subs.length} subscription(s): ${title}`);
     const payload = JSON.stringify({ title, body, tag, url });
     await Promise.allSettled(
       subs.map(s =>
         webpush.sendNotification(s.subscription, payload).catch(async err => {
-          // Remove stale/expired subscriptions (410 Gone)
+          console.error('[Push] send error:', err.statusCode, err.message);
           if (err.statusCode === 410 || err.statusCode === 404) {
             await PushSubscription.deleteOne({ _id: s._id });
           }
         })
       )
     );
-  } catch { /* non-critical */ }
+  } catch (err) { console.error('[Push] sendPushToAll error:', err.message); }
 }
 
 /**
