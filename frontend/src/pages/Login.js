@@ -292,7 +292,7 @@ export default function Login() {
 
           <p className="text-center mt-4 mb-2 text-[10px] font-medium tracking-wide"
             style={{ color: 'rgba(148,163,184,0.55)' }}>
-            © {new Date().getFullYear()} The Messy Kitchen · All rights reserved
+            © 2027 The Messy Kitchen · All rights reserved
           </p>
         </div>
         </div>
