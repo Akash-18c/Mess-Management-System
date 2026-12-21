@@ -24,3 +24,9 @@ services:
         sync: false
       - key: SMTP_PASS
         sync: false
+      - key: VAPID_EMAIL
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false

@@ -3,9 +3,9 @@ const PushSubscription = require('../models/PushSubscription');
 const webpush = require('web-push');
 
 webpush.setVapidDetails(
-  process.env.VAPID_EMAIL,
-  process.env.VAPID_PUBLIC_KEY,
-  process.env.VAPID_PRIVATE_KEY
+  process.env.VAPID_EMAIL || 'mailto:admin@example.com',
+  process.env.VAPID_PUBLIC_KEY || '',
+  process.env.VAPID_PRIVATE_KEY || ''
 );
 
 const CATEGORY_ICONS = {
