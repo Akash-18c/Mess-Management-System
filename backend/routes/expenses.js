@@ -5,7 +5,7 @@ const OtherCharge = require('../models/OtherCharge');
 const MessNotice = require('../models/MessNotice');
 const { auth, requireRole } = require('../middleware/auth');
 const { recalcSummary } = require('../controllers/summaryController');
-const { pushNotification } = require('../utils/notify');
+const { pushNotification, pushExpenseNotification } = require('../utils/notify');
 
 const router = express.Router();
 router.use(auth);
@@ -35,7 +35,7 @@ router.post('/grocery', requireRole('manager', 'admin'), async (req, res) => {
     const total = !isNaN(qty) ? parseFloat((qty * price).toFixed(2)) : parseFloat(price.toFixed(2));
     const expense = await GroceryExpense.create({ item, ...(qty ? { quantity: qty } : {}), unitPrice: price, unit, meal: meal || '', date, buyerName, total, month, year, addedBy: req.user._id });
     await recalcSummary(month, year);
-    await pushNotification({ user: req.user, message: `Added grocery expense: ${item} (₹${total})`, category: 'expense', month, year });
+    await pushExpenseNotification({ user: req.user, item, amount: total, category: 'grocery', month, year });
     res.status(201).json(expense);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
@@ -71,7 +71,7 @@ router.post('/other', requireRole('manager', 'admin'), async (req, res) => {
     const { categoryName, description, amount, date, paidBy, note, status, month, year } = req.body;
     const expense = await OtherExpense.create({ categoryName, description, amount, date, paidBy, note, status, month, year, addedBy: req.user._id });
     await recalcSummary(month, year);
-    await pushNotification({ user: req.user, message: `Added ${categoryName} expense: ₹${amount}`, category: 'expense', month, year });
+    await pushExpenseNotification({ user: req.user, item: description || categoryName, amount, category: categoryName, month, year });
     res.status(201).json(expense);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });

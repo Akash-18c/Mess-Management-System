@@ -76,7 +76,72 @@ app.use('/api/borrows',  require('./routes/borrows'));
 app.use('/api/guests',        require('./routes/guests'));
 app.use('/api/notifications', require('./routes/notifications'));
 
-// ── Health / keep-alive ping ──
+// ── Scheduled Notifications ──
+function scheduleAt(hourIST, minuteIST, job) {
+  // IST = UTC+5:30, so subtract 5h30m for UTC
+  const hourUTC = (hourIST - 5 + 24) % 24;
+  const minUTC  = (minuteIST - 30 + 60) % 60;
+  const hourAdj = minuteIST < 30 ? hourUTC : (hourUTC + (minuteIST >= 30 && hourIST >= 5 ? 0 : 0));
+  // Run every minute, fire when UTC time matches
+  setInterval(() => {
+    const now = new Date();
+    if (now.getUTCHours() === hourUTC && now.getUTCMinutes() === minUTC) job();
+  }, 60 * 1000);
+}
+
+async function checkLowBalance() {
+  try {
+    const MonthlySummary = require('./models/MonthlySummary');
+    const { sendPushToAll } = require('./utils/notify');
+    const now = new Date();
+    const summary = await MonthlySummary.findOne({ month: now.getMonth() + 1, year: now.getFullYear(), isOpen: true }).lean();
+    if (summary && summary.messBalance < 1500) {
+      console.log(`[Scheduler] Low balance alert: ₹${summary.messBalance}`);
+      await sendPushToAll({
+        title: '⚠️ Mess Fund Low',
+        body: `Mess balance is ₹${Math.round(summary.messBalance)} — please contribute soon!`,
+        tag: 'fund',
+        url: '/',
+      });
+    }
+  } catch (err) { console.error('[Scheduler] checkLowBalance error:', err.message); }
+}
+
+async function checkUnpaidMembers() {
+  try {
+    const now = new Date();
+    const day = now.getDate();
+    if (day < 5 || day > 7) return; // only 5th, 6th, 7th
+    const User = require('./models/User');
+    const Payment = require('./models/Payment');
+    const PushSubscription = require('./models/PushSubscription');
+    const { sendPushToUser } = require('./utils/notify');
+    const month = now.getMonth() + 1;
+    const year  = now.getFullYear();
+    const members = await User.find({ role: 'member', isActive: true }).lean();
+    for (const member of members) {
+      const paid = await Payment.findOne({ memberId: member._id, month, year }).lean();
+      if (!paid) {
+        console.log(`[Scheduler] Unpaid reminder → ${member.name}`);
+        await sendPushToUser(member._id, {
+          title: '🔔 Payment Reminder',
+          body: 'Please submit your mess contribution to keep the kitchen running smoothly 🙏',
+          tag: 'reminder',
+          url: '/member/history',
+        });
+      }
+    }
+  } catch (err) { console.error('[Scheduler] checkUnpaidMembers error:', err.message); }
+}
+
+// Low balance: 10:00 AM IST and 8:00 PM IST
+scheduleAt(10, 0, checkLowBalance);
+scheduleAt(20, 0, checkLowBalance);
+// Unpaid reminder: 10:00 AM IST and 8:00 PM IST (5th–7th only)
+scheduleAt(10, 0, checkUnpaidMembers);
+scheduleAt(20, 0, checkUnpaidMembers);
+
+
 app.get('/health', (req, res) => res.json({ status: 'ok', ts: Date.now() }));
 
 // ── Self-ping every 14 min to prevent Render cold start ──

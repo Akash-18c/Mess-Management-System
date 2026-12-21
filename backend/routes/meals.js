@@ -3,7 +3,7 @@ const Meal = require('../models/Meal');
 const User = require('../models/User');
 const { auth, requireRole } = require('../middleware/auth');
 const { recalcSummary } = require('../controllers/summaryController');
-const { pushNotification } = require('../utils/notify');
+const { pushMealNotification } = require('../utils/notify');
 
 const router = express.Router();
 router.use(auth);
@@ -31,7 +31,10 @@ router.post('/mark', requireRole('admin', 'manager'), async (req, res) => {
     if (lunch) marks.push('Lunch');
     if (dinner) marks.push('Dinner');
     if (isOff) marks.push('Off day');
-    if (marks.length) await pushNotification({ user: req.user, message: `Marked meals for a member (${marks.join(' + ')})`, category: 'meal', month, year });
+    if (marks.length) {
+      const member = await User.findById(memberId).lean();
+      await pushMealNotification({ user: req.user, memberId, memberName: member?.name, marks, month, year });
+    }
     res.json(meal);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
@@ -45,7 +48,10 @@ router.post('/guest', requireRole('admin', 'manager'), async (req, res) => {
       { upsert: true, new: true }
     );
     await recalcSummary(month, year);
-    if (guestMeals > 0) await pushNotification({ user: req.user, message: `Added ${guestMeals} guest meal(s)`, category: 'meal', month, year });
+    if (guestMeals > 0) {
+      const member = await User.findById(memberId).lean();
+      await pushMealNotification({ user: req.user, memberId, memberName: member?.name, marks: [`${guestMeals} guest meal(s)`], month, year });
+    }
     res.json(meal);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
