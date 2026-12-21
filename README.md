@@ -1,4 +1,4 @@
-# MessKit — Mess Meal Management System
+# The Messy Kitchen — Mess Meal Management System
 
 🚀 **Live Demo:** [https://mess-management-system-fwy8.onrender.com](https://mess-management-system-fwy8.onrender.com)
 

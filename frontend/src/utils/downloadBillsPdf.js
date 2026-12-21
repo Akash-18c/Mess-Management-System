@@ -170,7 +170,7 @@ function generate({ bills, summary, month, year, managerName, rangeStart, rangeE
     doc.setTextColor(71, 85, 105);
     doc.text('The Messy Kitchen', PW / 2, PH - 7, { align: 'center' });
 
-    doc.save(`MessKit-Bills-${monthLabel.replace(' ', '-')}.pdf`);
+    doc.save(`MessyKitchen-Bills-${monthLabel.replace(' ', '-')}.pdf`);
   });
 }
 

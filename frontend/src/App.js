@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Toaster } from 'react-hot-toast';
 import useAuthStore from './store/authStore';
 import TopProgress, { startProgress, doneProgress } from './components/TopProgress';
+import usePushSubscription from './hooks/usePushSubscription';
 
 const Login              = lazy(() => import('./pages/Login'));
 const ForgotPassword     = lazy(() => import('./pages/ForgotPassword'));
@@ -75,10 +76,17 @@ function ScrollToTop() {
   return null;
 }
 
+function PushInit() {
+  const { user } = useAuthStore();
+  usePushSubscription(user);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <TopProgress />
+      <PushInit />
       <Toaster
         position="top-center"
         containerStyle={{ top: 20 }}

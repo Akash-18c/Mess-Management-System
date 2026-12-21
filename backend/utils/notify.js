@@ -1,31 +1,60 @@
 const Notification = require('../models/Notification');
+const PushSubscription = require('../models/PushSubscription');
+const webpush = require('web-push');
+
+webpush.setVapidDetails(
+  process.env.VAPID_EMAIL,
+  process.env.VAPID_PUBLIC_KEY,
+  process.env.VAPID_PRIVATE_KEY
+);
+
+const CATEGORY_ICONS = {
+  meal:    '🍽️',
+  expense: '🛒',
+  payment: '💳',
+  bill:    '📄',
+  notice:  '📢',
+  general: '⚡',
+};
+
+async function sendPushToAll({ title, body, tag, url = '/' }) {
+  try {
+    const subs = await PushSubscription.find({}).lean();
+    const payload = JSON.stringify({ title, body, tag, url });
+    await Promise.allSettled(
+      subs.map(s =>
+        webpush.sendNotification(s.subscription, payload).catch(async err => {
+          // Remove stale/expired subscriptions (410 Gone)
+          if (err.statusCode === 410 || err.statusCode === 404) {
+            await PushSubscription.deleteOne({ _id: s._id });
+          }
+        })
+      )
+    );
+  } catch { /* non-critical */ }
+}
 
 /**
  * Push a notification — only for manager/member actions, never admin.
- * @param {object} opts
- * @param {object} user   - req.user (must have role, name)
- * @param {string} message
- * @param {string} category  - meal | expense | payment | bill | notice | general
- * @param {number} [month]
- * @param {number} [year]
  */
 async function pushNotification({ user, message, category = 'general', month, year }) {
-  if (!user || user.role === 'admin') return; // admin actions are always silent
+  if (!user || user.role === 'admin') return;
   try {
     const rn = (name) => { const m = name?.match(/^\w+\s*\((.+)\)$/); return m ? m[1] : (name || ''); };
     const now = new Date();
     const m = month || (now.getMonth() + 1);
     const y = year  || now.getFullYear();
-    // expiresAt = first moment of next month (MongoDB TTL will delete then)
-    const expiresAt = new Date(y, m, 1, 0, 0, 0); // month is 0-indexed in Date constructor, so m = next month
-    await Notification.create({
-      message,
-      category,
-      actorName: rn(user.name),
-      actorRole: user.role,
-      month: m,
-      year: y,
-      expiresAt,
+    const expiresAt = new Date(y, m, 1, 0, 0, 0);
+    const actorName = rn(user.name);
+
+    await Notification.create({ message, category, actorName, actorRole: user.role, month: m, year: y, expiresAt });
+
+    const icon = CATEGORY_ICONS[category] || '⚡';
+    await sendPushToAll({
+      title: `${icon} The Messy Kitchen`,
+      body: `${actorName}: ${message}`,
+      tag: category,
+      url: '/',
     });
   } catch { /* non-critical */ }
 }

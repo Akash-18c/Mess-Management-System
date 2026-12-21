@@ -1,9 +1,38 @@
 const express = require('express');
 const Notification = require('../models/Notification');
+const PushSubscription = require('../models/PushSubscription');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(auth);
+
+// Save push subscription for this device
+router.post('/push-subscribe', async (req, res) => {
+  try {
+    const { subscription } = req.body;
+    if (!subscription?.endpoint) return res.status(400).json({ message: 'Invalid subscription' });
+    await PushSubscription.findOneAndUpdate(
+      { userId: req.user._id, 'subscription.endpoint': subscription.endpoint },
+      { userId: req.user._id, subscription, userAgent: req.headers['user-agent'] || '' },
+      { upsert: true, new: true }
+    );
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// Remove push subscription (on logout or permission revoke)
+router.post('/push-unsubscribe', async (req, res) => {
+  try {
+    const { endpoint } = req.body;
+    if (endpoint) await PushSubscription.deleteOne({ userId: req.user._id, 'subscription.endpoint': endpoint });
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// Expose VAPID public key to frontend
+router.get('/vapid-key', (req, res) => {
+  res.json({ publicKey: process.env.VAPID_PUBLIC_KEY });
+});
 
 // GET current month's notifications only, with unread flag for current user
 router.get('/', async (req, res) => {
