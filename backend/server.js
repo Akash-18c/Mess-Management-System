@@ -141,6 +141,19 @@ scheduleAt(20, 0, checkLowBalance);
 scheduleAt(10, 0, checkUnpaidMembers);
 scheduleAt(20, 0, checkUnpaidMembers);
 
+// Auto-delete login logs older than 48 hours — runs every hour
+async function purgeOldLoginLogs() {
+  try {
+    const LoginLog = require('./models/LoginLog');
+    const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000);
+    const result = await LoginLog.deleteMany({ loginAt: { $lt: cutoff } });
+    if (result.deletedCount > 0)
+      console.log(`[Scheduler] Purged ${result.deletedCount} login log(s) older than 48h`);
+  } catch (err) { console.error('[Scheduler] purgeOldLoginLogs error:', err.message); }
+}
+purgeOldLoginLogs(); // run once on startup
+setInterval(purgeOldLoginLogs, 60 * 60 * 1000); // then every hour
+
 
 app.get('/health', (req, res) => res.json({ status: 'ok', ts: Date.now() }));
 

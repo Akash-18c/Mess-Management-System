@@ -4,87 +4,105 @@ import { UtensilsCrossed, ShoppingCart, CreditCard, FileText, MessageSquare, Zap
 import api from '../api';
 
 // ── Inject styles once ────────────────────────────────────────────────────────
-if (!document.getElementById('nb-styles')) {
+if (!document.getElementById('nb-styles-2027')) {
   const s = document.createElement('style');
-  s.id = 'nb-styles';
+  s.id = 'nb-styles-2027';
   s.textContent = `
-    @keyframes nb-ring {
+    @keyframes nb-swing {
       0%,100%{transform:rotate(0deg)}
-      8%{transform:rotate(22deg)}
-      16%{transform:rotate(-18deg)}
-      24%{transform:rotate(16deg)}
-      32%{transform:rotate(-12deg)}
-      40%{transform:rotate(8deg)}
-      48%{transform:rotate(-5deg)}
-      56%{transform:rotate(3deg)}
-    }
-    @keyframes nb-pulse {
-      0%,100%{transform:scale(1);opacity:1}
-      50%{transform:scale(1.18);opacity:0.7}
+      8%{transform:rotate(24deg)}
+      18%{transform:rotate(-20deg)}
+      28%{transform:rotate(16deg)}
+      38%{transform:rotate(-12deg)}
+      48%{transform:rotate(8deg)}
+      58%{transform:rotate(-5deg)}
+      68%{transform:rotate(3deg)}
+      78%{transform:rotate(-1deg)}
     }
     @keyframes nb-ripple {
-      0%{transform:scale(0.8);opacity:0.7}
-      100%{transform:scale(2.2);opacity:0}
+      0%{transform:scale(1);opacity:0.6}
+      100%{transform:scale(2.6);opacity:0}
     }
-    @keyframes nb-dot-pop {
-      0%{transform:scale(0)} 70%{transform:scale(1.3)} 100%{transform:scale(1)}
+    @keyframes nb-badge-pop {
+      0%{transform:scale(0)} 65%{transform:scale(1.25)} 100%{transform:scale(1)}
     }
-    @keyframes nb-shimmer {
-      0%{background-position:-200% center}
-      100%{background-position:200% center}
+    @keyframes nb-glow-pulse {
+      0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}
+      50%{box-shadow:0 0 0 6px rgba(251,191,36,0.18)}
     }
-    .nb-bell-ring { animation: nb-ring 1s ease-in-out infinite; transform-origin: 50% 0%; }
-    .nb-dot-pop   { animation: nb-dot-pop 0.4s cubic-bezier(.34,1.56,.64,1) forwards; }
+    @keyframes nb-sparkle {
+      0%,100%{opacity:0;transform:scale(0) rotate(0deg)}
+      50%{opacity:1;transform:scale(1) rotate(180deg)}
+    }
+    @keyframes nb-slide-in {
+      from{opacity:0;transform:translateY(-8px) scale(0.97)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+    .nb-swing { animation: nb-swing 1s ease-in-out; transform-origin: 50% 2px; }
+    .nb-glow  { animation: nb-glow-pulse 2s ease-in-out infinite; }
+    .nb-panel-in { animation: nb-slide-in 0.22s cubic-bezier(.34,1.2,.64,1) forwards; }
   `;
   document.head.appendChild(s);
 }
 
 const ICONS = {
-  meal:    { icon: UtensilsCrossed, color: '#10b981', bg: 'rgba(16,185,129,0.12)',  border: 'rgba(16,185,129,0.22)'  },
-  expense: { icon: ShoppingCart,    color: '#f59e0b', bg: 'rgba(245,158,11,0.12)',  border: 'rgba(245,158,11,0.22)'  },
-  payment: { icon: CreditCard,      color: '#3b82f6', bg: 'rgba(59,130,246,0.12)',  border: 'rgba(59,130,246,0.22)'  },
-  bill:    { icon: FileText,        color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)',  border: 'rgba(139,92,246,0.22)'  },
-  notice:  { icon: MessageSquare,   color: '#ef4444', bg: 'rgba(239,68,68,0.12)',   border: 'rgba(239,68,68,0.22)'   },
-  general: { icon: Zap,             color: '#64748b', bg: 'rgba(100,116,139,0.10)', border: 'rgba(100,116,139,0.18)' },
-};
-
-const ROLE_PILL = {
-  manager: { text: '#92400e', bg: '#fef3c7', border: '#fde68a' },
-  member:  { text: '#065f46', bg: '#d1fae5', border: '#a7f3d0' },
-  admin:   { text: '#1e1b4b', bg: '#ede9fe', border: '#c4b5fd' },
+  meal:    { icon: UtensilsCrossed, color: '#10b981', bg: 'rgba(16,185,129,0.15)',  border: 'rgba(16,185,129,0.25)'  },
+  expense: { icon: ShoppingCart,    color: '#f59e0b', bg: 'rgba(245,158,11,0.15)',  border: 'rgba(245,158,11,0.25)'  },
+  payment: { icon: CreditCard,      color: '#3b82f6', bg: 'rgba(59,130,246,0.15)',  border: 'rgba(59,130,246,0.25)'  },
+  bill:    { icon: FileText,        color: '#8b5cf6', bg: 'rgba(139,92,246,0.15)',  border: 'rgba(139,92,246,0.25)'  },
+  notice:  { icon: MessageSquare,   color: '#ef4444', bg: 'rgba(239,68,68,0.15)',   border: 'rgba(239,68,68,0.25)'   },
+  general: { icon: Zap,             color: '#94a3b8', bg: 'rgba(148,163,184,0.12)', border: 'rgba(148,163,184,0.20)' },
 };
 
 const CAT_LABEL = {
-  meal: 'Meal', expense: 'Expense', payment: 'Payment',
-  bill: 'Bill', notice: 'Notice', general: 'Update',
+  meal:'Meal', expense:'Expense', payment:'Payment', bill:'Bill', notice:'Notice', general:'Update',
 };
 
-function timeAgo(dateStr) {
-  const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
-  if (diff < 60)    return 'just now';
-  if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  return `${Math.floor(diff / 86400)}d ago`;
+const CAT_EMOJI = {
+  meal:'🍽️', expense:'🛒', payment:'💰', bill:'📄', notice:'📢', general:'⚡',
+};
+
+function timeAgo(d) {
+  const s = Math.floor((Date.now() - new Date(d)) / 1000);
+  if (s < 60)    return 'just now';
+  if (s < 3600)  return `${Math.floor(s/60)}m ago`;
+  if (s < 86400) return `${Math.floor(s/3600)}h ago`;
+  return `${Math.floor(s/86400)}d ago`;
 }
 
-const PANEL_W = 340;
+const PANEL_W = 348;
 
-export default function NotificationBell({ accentColor = '#f59e0b' }) {
-  const [notes,   setNotes]   = useState([]);
-  const [open,    setOpen]    = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [pos,     setPos]     = useState({ top: 0, left: 0, maxHeight: 480 });
-  const btnRef   = useRef(null);
-  const panelRef = useRef(null);
+export default function NotificationBell({ accentColor = '#fbbf24' }) {
+  const [notes,    setNotes]    = useState([]);
+  const [open,     setOpen]     = useState(false);
+  const [loading,  setLoading]  = useState(false);
+  const [pos,      setPos]      = useState({ top:0, left:0, maxHeight:500 });
+  const [swinging, setSwinging] = useState(false);
+  const prevCount = useRef(0);
+  const btnRef    = useRef(null);
+  const panelRef  = useRef(null);
 
   const unread = notes.filter(n => !n.isRead).length;
 
   const load = useCallback(async () => {
-    try { const r = await api.get('/notifications'); setNotes(r.data); } catch {}
+    try {
+      const r = await api.get('/notifications');
+      const data = r.data;
+      // Ring bell if new notifications arrived
+      if (data.filter(n => !n.isRead).length > prevCount.current && prevCount.current >= 0) {
+        setSwinging(true);
+        setTimeout(() => setSwinging(false), 1100);
+      }
+      prevCount.current = data.filter(n => !n.isRead).length;
+      setNotes(data);
+    } catch {}
   }, []);
 
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { const t = setInterval(load, 30000); return () => clearInterval(t); }, [load]);
+  useEffect(() => {
+    const t = setInterval(load, 20000);
+    return () => clearInterval(t);
+  }, [load]);
 
   const calcPos = useCallback(() => {
     if (!btnRef.current) return;
@@ -120,7 +138,7 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
 
   const markAllRead = async () => {
     setLoading(true);
-    try { await api.patch('/notifications/read-all'); setNotes(p => p.map(n => ({ ...n, isRead: true }))); }
+    try { await api.patch('/notifications/read-all'); setNotes(p => p.map(n => ({ ...n, isRead: true }))); prevCount.current = 0; }
     catch {} finally { setLoading(false); }
   };
 
@@ -129,10 +147,26 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
     catch {}
   };
 
+  // ── Exact GlassClear login card style ────────────────────────────────────
+  const glassClearStyle = {
+    background: 'rgba(255,255,255,0.04)',
+    backdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+    WebkitBackdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
+    border: '1px solid rgba(255,255,255,0.35)',
+    boxShadow: [
+      'inset 0 1px 1px rgba(255,255,255,0.6)',
+      'inset 0 -1px 1px rgba(255,255,255,0.2)',
+      'inset 0 0 18px rgba(255,255,255,0.08)',
+      '0 24px 60px rgba(0,0,0,0.55)',
+      '0 8px 24px rgba(0,0,0,0.35)',
+    ].join(', '),
+  };
+
   // ── Panel ─────────────────────────────────────────────────────────────────
   const panel = open && ReactDOM.createPortal(
     <div
       ref={panelRef}
+      className="nb-panel-in"
       style={{
         position: 'fixed',
         top: pos.top,
@@ -142,43 +176,61 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
         zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',
-        // iOS frosted white glass
-        background: 'rgba(255,255,255,0.82)',
-        backdropFilter: 'blur(48px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(48px) saturate(180%)',
-        border: '1px solid rgba(255,255,255,0.90)',
-        borderRadius: 20,
-        boxShadow: '0 8px 40px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,1)',
+        borderRadius: 22,
         overflow: 'hidden',
+        ...glassClearStyle,
       }}
     >
-      {/* Top shimmer */}
-      <div style={{ position:'absolute', top:0, left:0, right:0, height:1, background:'rgba(255,255,255,1)', pointerEvents:'none', zIndex:2 }} />
+      {/* Top-left sheen — exact match to GlassClear */}
+      <div aria-hidden="true" style={{
+        position:'absolute', inset:0, borderRadius:'inherit',
+        background:'linear-gradient(135deg,rgba(255,255,255,0.20),transparent 40%)',
+        pointerEvents:'none', zIndex:0,
+      }} />
+
+      {/* 2027 New Year accent line at top */}
+      <div style={{
+        position:'absolute', top:0, left:0, right:0, height:2, zIndex:3,
+        background:'linear-gradient(90deg,transparent,rgba(251,191,36,0.70),rgba(52,211,153,0.60),rgba(96,165,250,0.60),transparent)',
+      }} />
 
       {/* ── Header ── */}
       <div style={{
+        position:'relative', zIndex:1,
         display:'flex', alignItems:'center', justifyContent:'space-between',
         padding:'14px 16px 12px',
-        borderBottom:'1px solid rgba(0,0,0,0.07)',
-        background:'rgba(255,255,255,0.60)',
+        borderBottom:'1px solid rgba(255,255,255,0.12)',
+        background:'rgba(255,255,255,0.05)',
         flexShrink:0,
       }}>
         <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-          {/* Bell icon in header */}
+          {/* 2027 themed bell icon in header */}
           <div style={{
-            width:34, height:34, borderRadius:10,
+            width:36, height:36, borderRadius:11,
             display:'flex', alignItems:'center', justifyContent:'center',
-            background:'linear-gradient(135deg,#fef3c7,#fde68a)',
-            border:'1px solid #fcd34d',
-            boxShadow:'0 2px 8px rgba(245,158,11,0.25)',
+            background:'linear-gradient(135deg,rgba(251,191,36,0.25),rgba(245,158,11,0.15))',
+            border:'1px solid rgba(251,191,36,0.40)',
+            boxShadow:'0 0 14px rgba(251,191,36,0.20), inset 0 1px 0 rgba(255,255,255,0.25)',
             flexShrink:0,
           }}>
-            <span style={{ fontSize:17, lineHeight:1 }}>🔔</span>
+            <span style={{ fontSize:18, lineHeight:1 }}>🔔</span>
           </div>
           <div>
-            <p style={{ color:'#0f172a', fontWeight:700, fontSize:14, lineHeight:1.2, margin:0 }}>Notifications</p>
-            <p style={{ color: unread > 0 ? '#f59e0b' : '#94a3b8', fontSize:11, margin:0, fontWeight:500 }}>
-              {unread > 0 ? `${unread} new` : 'All caught up ✓'}
+            <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+              <p style={{ color:'rgba(255,255,255,0.95)', fontWeight:700, fontSize:13, lineHeight:1.2, margin:0 }}>
+                Notifications
+              </p>
+              {/* 2027 badge */}
+              <span style={{
+                fontSize:8, fontWeight:800, padding:'1px 5px', borderRadius:20,
+                background:'linear-gradient(135deg,rgba(251,191,36,0.30),rgba(52,211,153,0.20))',
+                border:'1px solid rgba(251,191,36,0.35)',
+                color:'rgba(251,191,36,0.90)',
+                letterSpacing:'0.05em',
+              }}>2027</span>
+            </div>
+            <p style={{ color: unread > 0 ? '#fbbf24' : 'rgba(255,255,255,0.35)', fontSize:10, margin:0, fontWeight:500 }}>
+              {unread > 0 ? `${unread} unread` : 'All caught up ✓'}
             </p>
           </div>
         </div>
@@ -186,31 +238,41 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
           {unread > 0 && (
             <button onClick={markAllRead} disabled={loading} style={{
               display:'flex', alignItems:'center', gap:4,
-              fontSize:11, fontWeight:600, padding:'5px 10px', borderRadius:8,
-              background:'rgba(16,185,129,0.12)', border:'1px solid rgba(16,185,129,0.30)',
-              color:'#059669', cursor:'pointer', opacity: loading ? 0.6 : 1,
+              fontSize:10, fontWeight:600, padding:'5px 10px', borderRadius:8,
+              background:'rgba(52,211,153,0.15)', border:'1px solid rgba(52,211,153,0.30)',
+              color:'#34d399', cursor:'pointer', opacity: loading ? 0.6 : 1,
               WebkitTapHighlightColor:'transparent',
             }}>
-              <CheckCheck size={12} /> Mark all
+              <CheckCheck size={11} /> Read all
             </button>
           )}
           <button onClick={() => setOpen(false)} style={{
             width:28, height:28, display:'flex', alignItems:'center', justifyContent:'center',
-            borderRadius:8, background:'rgba(0,0,0,0.06)', border:'1px solid rgba(0,0,0,0.08)',
+            borderRadius:8,
+            background:'rgba(255,255,255,0.08)',
+            border:'1px solid rgba(255,255,255,0.18)',
             cursor:'pointer', WebkitTapHighlightColor:'transparent',
           }}>
-            <X size={13} style={{ color:'#64748b' }} />
+            <X size={13} style={{ color:'rgba(255,255,255,0.55)' }} />
           </button>
         </div>
       </div>
 
       {/* ── List ── */}
-      <div style={{ overflowY:'auto', flex:1, scrollbarWidth:'thin', scrollbarColor:'rgba(0,0,0,0.10) transparent' }}>
+      <div style={{
+        overflowY:'auto', flex:1, position:'relative', zIndex:1,
+        scrollbarWidth:'thin', scrollbarColor:'rgba(255,255,255,0.10) transparent',
+      }}>
         {notes.length === 0 ? (
           <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'44px 16px', gap:12 }}>
-            <div style={{ fontSize:40, lineHeight:1 }}>🔕</div>
-            <p style={{ color:'#475569', fontSize:13, fontWeight:600, margin:0 }}>No notifications yet</p>
-            <p style={{ color:'#94a3b8', fontSize:11, margin:0, textAlign:'center', lineHeight:1.5 }}>
+            <div style={{
+              width:52, height:52, borderRadius:16,
+              display:'flex', alignItems:'center', justifyContent:'center',
+              background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.14)',
+              fontSize:24,
+            }}>🔕</div>
+            <p style={{ color:'rgba(255,255,255,0.55)', fontSize:13, fontWeight:600, margin:0 }}>No activity yet</p>
+            <p style={{ color:'rgba(255,255,255,0.25)', fontSize:11, margin:0, textAlign:'center', lineHeight:1.6 }}>
               Manager actions will appear here
             </p>
           </div>
@@ -218,8 +280,8 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
           notes.map((n, i) => {
             const cat  = ICONS[n.category] || ICONS.general;
             const Icon = cat.icon;
-            const rp   = ROLE_PILL[n.actorRole] || ROLE_PILL.member;
-            const catLabel = CAT_LABEL[n.category] || 'Update';
+            const emoji = CAT_EMOJI[n.category] || '⚡';
+            const label = CAT_LABEL[n.category] || 'Update';
             return (
               <div
                 key={n._id}
@@ -227,62 +289,58 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
                 style={{
                   display:'flex', alignItems:'flex-start', gap:11,
                   padding:'11px 16px',
-                  borderBottom: i < notes.length - 1 ? '1px solid rgba(0,0,0,0.06)' : 'none',
-                  background: n.isRead ? 'transparent' : 'rgba(245,158,11,0.05)',
+                  borderBottom: i < notes.length - 1 ? '1px solid rgba(255,255,255,0.07)' : 'none',
+                  background: n.isRead ? 'transparent' : 'rgba(251,191,36,0.04)',
                   cursor: n.isRead ? 'default' : 'pointer',
                   WebkitTapHighlightColor:'transparent',
                   transition:'background 0.15s',
                 }}
-                onMouseEnter={e => { if (!n.isRead) e.currentTarget.style.background = 'rgba(0,0,0,0.03)'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = n.isRead ? 'transparent' : 'rgba(245,158,11,0.05)'; }}
+                onMouseEnter={e => { if (!n.isRead) e.currentTarget.style.background='rgba(255,255,255,0.04)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = n.isRead ? 'transparent' : 'rgba(251,191,36,0.04)'; }}
               >
-                {/* Category icon */}
+                {/* Icon bubble */}
                 <div style={{
                   width:36, height:36, borderRadius:11,
                   display:'flex', alignItems:'center', justifyContent:'center',
                   flexShrink:0, marginTop:1,
-                  background: cat.bg,
-                  border:`1px solid ${cat.border}`,
-                  boxShadow:`0 2px 6px ${cat.bg}`,
+                  background: cat.bg, border:`1px solid ${cat.border}`,
+                  boxShadow:`0 2px 8px ${cat.bg}`,
                 }}>
                   <Icon size={15} style={{ color: cat.color }} />
                 </div>
 
                 {/* Content */}
                 <div style={{ flex:1, minWidth:0 }}>
-                  {/* Pills row */}
+                  {/* Pills */}
                   <div style={{ display:'flex', alignItems:'center', gap:5, marginBottom:4, flexWrap:'wrap' }}>
+                    {n.actorName && (
+                      <span style={{
+                        fontSize:10, fontWeight:700, padding:'2px 7px', borderRadius:20,
+                        background:'rgba(255,255,255,0.10)', color:'rgba(255,255,255,0.85)',
+                        border:'1px solid rgba(255,255,255,0.18)',
+                      }}>{n.actorName}</span>
+                    )}
                     <span style={{
-                      fontSize:10, fontWeight:700, padding:'2px 7px', borderRadius:20,
-                      background: rp.bg, color: rp.text, border:`1px solid ${rp.border}`,
-                      letterSpacing:'0.01em',
-                    }}>
-                      {n.actorName || n.actorRole}
-                    </span>
-                    <span style={{
-                      fontSize:10, fontWeight:600, padding:'2px 7px', borderRadius:20,
+                      fontSize:9, fontWeight:700, padding:'2px 6px', borderRadius:20,
                       background: cat.bg, color: cat.color, border:`1px solid ${cat.border}`,
-                    }}>
-                      {catLabel}
-                    </span>
+                      letterSpacing:'0.03em',
+                    }}>{emoji} {label}</span>
                   </div>
 
                   {/* Message */}
                   <p style={{
                     fontSize:12.5, lineHeight:1.5, margin:0,
-                    color: n.isRead ? '#94a3b8' : '#1e293b',
+                    color: n.isRead ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.88)',
                     fontWeight: n.isRead ? 400 : 500,
                     wordBreak:'break-word',
-                  }}>
-                    {n.message}
-                  </p>
+                  }}>{n.message}</p>
 
                   {/* Time */}
-                  <p style={{ fontSize:10.5, marginTop:4, marginBottom:0, color:'#94a3b8', fontWeight:400 }}>
+                  <p style={{ fontSize:10, marginTop:4, marginBottom:0, color:'rgba(255,255,255,0.28)' }}>
                     {timeAgo(n.createdAt)}
                     {n.month && (
-                      <span style={{ marginLeft:6, color:'#cbd5e1' }}>
-                        · {new Date(0, n.month - 1).toLocaleString('en', { month: 'short' })} {n.year}
+                      <span style={{ marginLeft:5, color:'rgba(255,255,255,0.18)' }}>
+                        · {new Date(0, n.month-1).toLocaleString('en',{month:'short'})} {n.year}
                       </span>
                     )}
                   </p>
@@ -290,10 +348,11 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
 
                 {/* Unread dot */}
                 {!n.isRead && (
-                  <div className="nb-dot-pop" style={{
-                    width:8, height:8, borderRadius:'50%', flexShrink:0, marginTop:5,
-                    background:'linear-gradient(135deg,#f59e0b,#ef4444)',
-                    boxShadow:'0 0 6px rgba(245,158,11,0.6)',
+                  <div style={{
+                    width:8, height:8, borderRadius:'50%', flexShrink:0, marginTop:6,
+                    background:'linear-gradient(135deg,#fbbf24,#f59e0b)',
+                    boxShadow:'0 0 8px rgba(251,191,36,0.70)',
+                    animation:'nb-badge-pop 0.4s cubic-bezier(.34,1.56,.64,1) forwards',
                   }} />
                 )}
               </div>
@@ -305,12 +364,13 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
       {/* ── Footer ── */}
       {notes.length > 0 && (
         <div style={{
+          position:'relative', zIndex:1,
           padding:'9px 16px', flexShrink:0, textAlign:'center',
-          borderTop:'1px solid rgba(0,0,0,0.07)',
-          background:'rgba(255,255,255,0.50)',
+          borderTop:'1px solid rgba(255,255,255,0.10)',
+          background:'rgba(255,255,255,0.03)',
         }}>
-          <p style={{ fontSize:10.5, color:'#94a3b8', margin:0 }}>
-            {notes.length} notification{notes.length !== 1 ? 's' : ''} · current month only
+          <p style={{ fontSize:10, color:'rgba(255,255,255,0.25)', margin:0 }}>
+            {notes.length} notification{notes.length !== 1 ? 's' : ''} · current month
           </p>
         </div>
       )}
@@ -324,43 +384,57 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
       <button
         ref={btnRef}
         onClick={toggle}
+        className={unread > 0 && !open ? 'nb-glow' : ''}
         style={{
           position:'relative',
           display:'flex', alignItems:'center', justifyContent:'center',
-          width:38, height:38, borderRadius:12,
-          cursor:'pointer',
+          width:40, height:40, borderRadius:13,
+          cursor:'pointer', border:'none', padding:0,
           WebkitTapHighlightColor:'transparent',
-          border:'none', padding:0,
-          // Attractive gradient bell button
+          // GlassClear style on the button itself
           background: open
-            ? 'linear-gradient(135deg,#fef3c7,#fde68a)'
+            ? 'rgba(251,191,36,0.18)'
             : unread > 0
-            ? 'linear-gradient(135deg,rgba(245,158,11,0.22),rgba(239,68,68,0.18))'
-            : 'rgba(255,255,255,0.08)',
+            ? 'rgba(255,255,255,0.08)'
+            : 'rgba(255,255,255,0.05)',
+          backdropFilter:'blur(2px) saturate(1.6) brightness(1.1)',
+          WebkitBackdropFilter:'blur(2px) saturate(1.6) brightness(1.1)',
+          border: open
+            ? '1px solid rgba(251,191,36,0.50)'
+            : unread > 0
+            ? '1px solid rgba(255,255,255,0.30)'
+            : '1px solid rgba(255,255,255,0.18)',
           boxShadow: open
-            ? '0 4px 16px rgba(245,158,11,0.35), inset 0 1px 0 rgba(255,255,255,0.8)'
-            : unread > 0
-            ? '0 4px 14px rgba(245,158,11,0.25), 0 0 0 1px rgba(245,158,11,0.30)'
-            : '0 2px 8px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.08)',
-          outline: open ? '2px solid rgba(245,158,11,0.40)' : 'none',
-          outlineOffset: 2,
+            ? 'inset 0 1px 1px rgba(255,255,255,0.5), 0 0 16px rgba(251,191,36,0.25)'
+            : 'inset 0 1px 1px rgba(255,255,255,0.4), inset 0 0 10px rgba(255,255,255,0.05)',
           transition:'all 0.2s ease',
+          outline: open ? '2px solid rgba(251,191,36,0.25)' : 'none',
+          outlineOffset: 2,
         }}
       >
         {/* Ripple ring when unread */}
         {unread > 0 && !open && (
           <span style={{
-            position:'absolute', inset:-4, borderRadius:16,
-            border:'1.5px solid rgba(245,158,11,0.40)',
-            animation:'nb-ripple 1.8s ease-out infinite',
+            position:'absolute', inset:-5, borderRadius:18,
+            border:'1.5px solid rgba(251,191,36,0.45)',
+            animation:'nb-ripple 2s ease-out infinite',
             pointerEvents:'none',
           }} />
         )}
 
-        {/* Bell emoji — rings when unread */}
+        {/* Sparkle top-right when unread */}
+        {unread > 0 && !open && (
+          <span style={{
+            position:'absolute', top:-2, right:-2, fontSize:9,
+            animation:'nb-sparkle 2s ease-in-out infinite',
+            pointerEvents:'none',
+          }}>✨</span>
+        )}
+
+        {/* Bell emoji with swing animation */}
         <span
-          className={unread > 0 && !open ? 'nb-bell-ring' : ''}
-          style={{ fontSize:18, lineHeight:1, display:'block', userSelect:'none' }}
+          className={swinging ? 'nb-swing' : ''}
+          style={{ fontSize:19, lineHeight:1, display:'block', userSelect:'none' }}
         >
           {open ? '🔔' : unread > 0 ? '🔔' : '🔕'}
         </span>
@@ -376,8 +450,8 @@ export default function NotificationBell({ accentColor = '#f59e0b' }) {
             padding:'0 3px',
             display:'flex', alignItems:'center', justifyContent:'center',
             lineHeight:1,
-            boxShadow:'0 2px 6px rgba(239,68,68,0.50)',
-            animation:'nb-pulse 2s ease-in-out infinite',
+            boxShadow:'0 2px 8px rgba(239,68,68,0.55)',
+            animation:'nb-badge-pop 0.4s cubic-bezier(.34,1.56,.64,1) forwards',
           }}>
             {unread > 9 ? '9+' : unread}
           </span>
