@@ -5,6 +5,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import api from '../api';
 import useAuthStore from '../store/authStore';
 import GlassClear, { GlassClearFilter } from '../components/GlassClear';
+import LoginBackground from '../components/LoginBackground';
 
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
@@ -125,44 +126,13 @@ export default function Login() {
     <>
       {navigating && <LoadingOverlay />}
 
-      <div className="fixed inset-0 overflow-y-auto overflow-x-hidden">
-        <div className="min-h-full flex flex-col items-center justify-center px-4 py-6">
-
-        {/* Background — desktop */}
-        <div className="fixed inset-0 hidden sm:block"
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1588644525273-f37b60d78512?w=3840&auto=format&fit=crop&q=100')`,
-            backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat',
-            filter: 'brightness(0.72) saturate(1.10)',
-          }} />
-        {/* Background — mobile */}
-        <div className="fixed inset-0 sm:hidden"
-          style={{
-            backgroundImage: `url('/login-bg-mobile.jpg')`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center top',
-            backgroundRepeat: 'no-repeat',
-            imageRendering: 'crisp-edges',
-            filter: 'contrast(1.08) saturate(1.15) brightness(0.92)',
-            transform: 'scale(1.04)',
-            transformOrigin: 'center top',
-          }} />
-        {/* mobile: layered overlay */}
-        <div className="fixed inset-0 sm:hidden" style={{
-          background:
-            'linear-gradient(to bottom,' +
-            'rgba(0,0,0,0.10) 0%,' +
-            'rgba(0,0,0,0.04) 25%,' +
-            'rgba(0,0,0,0.38) 60%,' +
-            'rgba(2,8,20,0.78) 100%)',
-        }} />
-        <div className="fixed inset-0 hidden sm:block"
-          style={{ background: 'linear-gradient(160deg,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.08) 50%,rgba(0,0,0,0.22) 100%)' }} />
-        <div className="fixed -top-32 -left-32 w-[500px] h-[500px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle,rgba(16,185,129,0.08) 0%,transparent 65%)' }} />
+      <div className="relative min-h-screen overflow-hidden bg-[#070b0a]">
+        <LoginBackground />
+        <div className="relative z-10 overflow-y-auto overflow-x-hidden">
+        <div className="min-h-screen flex flex-col items-center justify-center px-4 py-6">
 
         {/* Content */}
-        <div className="relative z-10 w-full max-w-[380px] flex flex-col">
+        <div className="w-full max-w-[380px] flex flex-col">
 
           {/* Brand */}
           <div className="flex flex-col items-center text-center mb-4">
@@ -324,6 +294,7 @@ export default function Login() {
             style={{ color: 'rgba(148,163,184,0.55)' }}>
             © {new Date().getFullYear()} The Messy Kitchen · All rights reserved
           </p>
+        </div>
         </div>
         </div>
       </div>
