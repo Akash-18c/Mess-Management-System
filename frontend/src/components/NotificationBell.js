@@ -38,6 +38,9 @@ if (!document.getElementById('nb-styles-2027')) {
       from{opacity:0;transform:translateY(-8px) scale(0.97)}
       to{opacity:1;transform:translateY(0) scale(1)}
     }
+    @keyframes nb-fade-in {
+      from{opacity:0} to{opacity:1}
+    }
     .nb-swing { animation: nb-swing 1s ease-in-out; transform-origin: 50% 2px; }
     .nb-glow  { animation: nb-glow-pulse 2s ease-in-out infinite; }
     .nb-panel-in { animation: nb-slide-in 0.22s cubic-bezier(.34,1.2,.64,1) forwards; }
@@ -164,6 +167,18 @@ export default function NotificationBell({ accentColor = '#fbbf24' }) {
 
   // ── Panel ─────────────────────────────────────────────────────────────────
   const panel = open && ReactDOM.createPortal(
+    <>
+    {/* Dark backdrop */}
+    <div
+      onClick={() => setOpen(false)}
+      style={{
+        position: 'fixed', inset: 0, zIndex: 9998,
+        background: 'rgba(0,0,0,0.72)',
+        backdropFilter: 'blur(4px) brightness(0.6)',
+        WebkitBackdropFilter: 'blur(4px) brightness(0.6)',
+        animation: 'nb-fade-in 0.18s ease forwards',
+      }}
+    />
     <div
       ref={panelRef}
       className="nb-panel-in"
@@ -375,6 +390,7 @@ export default function NotificationBell({ accentColor = '#fbbf24' }) {
         </div>
       )}
     </div>,
+    </>,
     document.body
   );
 

@@ -60,17 +60,21 @@ export default function MobileHeader({ dashPath, accentColor, roleBadgeClass, ro
         style={{
           height: 64, flexShrink: 0,
           paddingLeft: 16, paddingRight: 16,
+          position: 'sticky', top: 0, zIndex: 50,
           background: scrolled
-            ? 'rgba(4,8,20,0.97)'
-            : 'rgba(4,8,20,0.82)',
-          backdropFilter: 'blur(40px) saturate(220%) brightness(1.08)',
-          WebkitBackdropFilter: 'blur(40px) saturate(220%) brightness(1.08)',
-          borderBottom: `1px solid ${scrolled ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.07)'}`,
+            ? 'rgba(4,8,20,0.92)'
+            : 'rgba(4,8,20,0.30)',
+          backdropFilter: scrolled
+            ? 'blur(24px) saturate(220%) brightness(1.08)'
+            : 'blur(12px) saturate(160%) brightness(1.04)',
+          WebkitBackdropFilter: scrolled
+            ? 'blur(24px) saturate(220%) brightness(1.08)'
+            : 'blur(12px) saturate(160%) brightness(1.04)',
+          borderBottom: `1px solid ${scrolled ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.04)'}`,
           boxShadow: scrolled
             ? `0 1px 0 rgba(255,255,255,0.09) inset, 0 8px 32px rgba(0,0,0,0.60), 0 0 0 1px ${accentColor}18`
-            : '0 1px 0 rgba(255,255,255,0.05) inset',
-          transition: 'background 0.3s, box-shadow 0.3s, border-color 0.3s',
-          position: 'relative', zIndex: 50,
+            : 'none',
+          transition: 'background 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease',
         }}
       >
         {/* Accent glow strip at bottom */}
