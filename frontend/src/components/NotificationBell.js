@@ -38,9 +38,14 @@ if (!document.getElementById('nb-styles-2027')) {
       from{opacity:0;transform:translateY(-8px) scale(0.97)}
       to{opacity:1;transform:translateY(0) scale(1)}
     }
+    @keyframes nb-sheet-up {
+      from{opacity:0;transform:translateY(100%)}
+      to{opacity:1;transform:translateY(0)}
+    }
     @keyframes nb-fade-in {
       from{opacity:0} to{opacity:1}
     }
+    .nb-sheet-up { animation: nb-sheet-up 0.28s cubic-bezier(.32,1.1,.64,1) forwards; }
     .nb-swing { animation: nb-swing 1s ease-in-out; transform-origin: 50% 2px; }
     .nb-glow  { animation: nb-glow-pulse 2s ease-in-out infinite; }
     .nb-panel-in { animation: nb-slide-in 0.22s cubic-bezier(.34,1.2,.64,1) forwards; }
@@ -74,12 +79,14 @@ function timeAgo(d) {
 }
 
 const PANEL_W = 348;
+const isMobile = () => window.innerWidth < 640;
 
 export default function NotificationBell({ accentColor = '#fbbf24' }) {
   const [notes,    setNotes]    = useState([]);
   const [open,     setOpen]     = useState(false);
   const [loading,  setLoading]  = useState(false);
   const [pos,      setPos]      = useState({ top:0, left:0, maxHeight:500 });
+  const [mobile,   setMobile]   = useState(isMobile());
   const [swinging, setSwinging] = useState(false);
   const prevCount = useRef(0);
   const btnRef    = useRef(null);
@@ -107,6 +114,12 @@ export default function NotificationBell({ accentColor = '#fbbf24' }) {
     return () => clearInterval(t);
   }, [load]);
 
+  useEffect(() => {
+    const h = () => setMobile(isMobile());
+    window.addEventListener('resize', h);
+    return () => window.removeEventListener('resize', h);
+  }, []);
+
   const calcPos = useCallback(() => {
     if (!btnRef.current) return;
     const rect = btnRef.current.getBoundingClientRect();
@@ -119,7 +132,7 @@ export default function NotificationBell({ accentColor = '#fbbf24' }) {
     setPos({ top: rect.bottom + 8, left, maxHeight: maxH });
   }, []);
 
-  const toggle = () => { if (!open) calcPos(); setOpen(o => !o); };
+  const toggle = () => { if (!open && !isMobile()) calcPos(); setOpen(o => !o); };
 
   useEffect(() => {
     if (!open) return;
@@ -166,6 +179,35 @@ export default function NotificationBell({ accentColor = '#fbbf24' }) {
   };
 
   // ── Panel ─────────────────────────────────────────────────────────────────
+  const panelStyle = mobile ? {
+    position: 'fixed',
+    left: 0, right: 0, bottom: 0,
+    width: '100%',
+    maxHeight: '82vh',
+    borderRadius: '24px 24px 0 0',
+    zIndex: 9999,
+    display: 'flex', flexDirection: 'column',
+    overflow: 'hidden',
+    ...glassClearStyle,
+    background: 'rgba(7,10,22,0.92)',
+    backdropFilter: 'blur(32px) saturate(1.8)',
+    WebkitBackdropFilter: 'blur(32px) saturate(1.8)',
+    boxShadow: '0 -8px 48px rgba(0,0,0,0.70), inset 0 1px 0 rgba(255,255,255,0.18)',
+    border: '1px solid rgba(255,255,255,0.14)',
+    borderBottom: 'none',
+  } : {
+    position: 'fixed',
+    top: pos.top,
+    left: pos.left,
+    width: Math.min(PANEL_W, window.innerWidth - 16),
+    maxHeight: pos.maxHeight,
+    zIndex: 9999,
+    display: 'flex', flexDirection: 'column',
+    borderRadius: 22,
+    overflow: 'hidden',
+    ...glassClearStyle,
+  };
+
   const panel = open && ReactDOM.createPortal(
     <>
     {/* Dark backdrop */}
@@ -173,29 +215,23 @@ export default function NotificationBell({ accentColor = '#fbbf24' }) {
       onClick={() => setOpen(false)}
       style={{
         position: 'fixed', inset: 0, zIndex: 9998,
-        background: 'rgba(0,0,0,0.72)',
-        backdropFilter: 'blur(4px) brightness(0.6)',
-        WebkitBackdropFilter: 'blur(4px) brightness(0.6)',
+        background: 'rgba(0,0,0,0.75)',
+        backdropFilter: 'blur(6px) brightness(0.55)',
+        WebkitBackdropFilter: 'blur(6px) brightness(0.55)',
         animation: 'nb-fade-in 0.18s ease forwards',
       }}
     />
     <div
       ref={panelRef}
-      className="nb-panel-in"
-      style={{
-        position: 'fixed',
-        top: pos.top,
-        left: pos.left,
-        width: Math.min(PANEL_W, window.innerWidth - 16),
-        maxHeight: pos.maxHeight,
-        zIndex: 9999,
-        display: 'flex',
-        flexDirection: 'column',
-        borderRadius: 22,
-        overflow: 'hidden',
-        ...glassClearStyle,
-      }}
+      className={mobile ? 'nb-sheet-up' : 'nb-panel-in'}
+      style={panelStyle}
     >
+      {/* Mobile drag handle */}
+      {mobile && (
+        <div style={{ display:'flex', justifyContent:'center', paddingTop:10, paddingBottom:4, flexShrink:0 }}>
+          <div style={{ width:36, height:4, borderRadius:99, background:'rgba(255,255,255,0.22)' }} />
+        </div>
+      )}
       {/* Top-left sheen — exact match to GlassClear */}
       <div aria-hidden="true" style={{
         position:'absolute', inset:0, borderRadius:'inherit',

@@ -62,27 +62,25 @@ export default function MobileHeader({ dashPath, accentColor, roleBadgeClass, ro
           paddingLeft: 16, paddingRight: 16,
           position: 'sticky', top: 0, zIndex: 50,
           background: scrolled
-            ? 'rgba(4,8,20,0.92)'
-            : 'rgba(4,8,20,0.30)',
-          backdropFilter: scrolled
-            ? 'blur(24px) saturate(220%) brightness(1.08)'
-            : 'blur(12px) saturate(160%) brightness(1.04)',
-          WebkitBackdropFilter: scrolled
-            ? 'blur(24px) saturate(220%) brightness(1.08)'
-            : 'blur(12px) saturate(160%) brightness(1.04)',
-          borderBottom: `1px solid ${scrolled ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.04)'}`,
+            ? 'rgba(4,8,20,0.82)'
+            : 'transparent',
+          backdropFilter: scrolled ? 'blur(28px) saturate(200%) brightness(1.06)' : 'none',
+          WebkitBackdropFilter: scrolled ? 'blur(28px) saturate(200%) brightness(1.06)' : 'none',
+          borderBottom: scrolled ? '1px solid rgba(255,255,255,0.10)' : '1px solid transparent',
           boxShadow: scrolled
-            ? `0 1px 0 rgba(255,255,255,0.09) inset, 0 8px 32px rgba(0,0,0,0.60), 0 0 0 1px ${accentColor}18`
+            ? `0 4px 24px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.07) inset`
             : 'none',
-          transition: 'background 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease',
+          transition: 'background 0.4s ease, backdrop-filter 0.4s ease, -webkit-backdrop-filter 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease',
         }}
       >
-        {/* Accent glow strip at bottom */}
-        <div style={{
-          position: 'absolute', bottom: 0, left: '10%', right: '10%', height: 1,
-          background: `linear-gradient(90deg, transparent, ${accentColor}55, transparent)`,
-          pointerEvents: 'none',
-        }} />
+        {/* Accent glow strip at bottom — only when scrolled */}
+        {scrolled && (
+          <div style={{
+            position: 'absolute', bottom: 0, left: '15%', right: '15%', height: 1,
+            background: `linear-gradient(90deg, transparent, ${accentColor}60, transparent)`,
+            pointerEvents: 'none',
+          }} />
+        )}
 
         {/* ── Left: logo + name ── */}
         <button
