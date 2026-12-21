@@ -18,11 +18,11 @@ const EMPTY_G = { item:'', unitPrice:'', buyerName:'', date: todayStr, meal:'Lun
 const EMPTY_O = { categoryName:'Gas Cylinder', description:'', amount:'', paidBy:'', date: todayStr, note:'', status:'Due' };
 
 const glass = {
-  background: 'rgba(255,255,255,0.04)',
-  backdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
-  WebkitBackdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
-  border: '1px solid rgba(255,255,255,0.35)',
-  boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 1px rgba(255,255,255,0.2), inset 0 0 18px rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.45)',
+  background: 'rgba(255,255,255,0.06)',
+  backdropFilter: 'blur(20px) saturate(1.4)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.4)',
 };
 
 const modalGlass = {
@@ -359,7 +359,7 @@ export default function ManagerExpenses() {
                   <div className="grid grid-cols-2 gap-2 md:gap-3">
                     {/* Lunch Card */}
                     {dateGroup.lunch.length > 0 && (
-                      <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.03)', border: 'rgba(251,191,36,0.18)' }}>
+                      <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(251,191,36,0.18)' }}>
                         {/* Card header */}
                         <div className="flex items-center gap-1.5 px-3 py-2" style={{ background: 'rgba(251,191,36,0.08)', borderBottom: '1px solid rgba(251,191,36,0.18)' }}>
                           <span className="text-sm">☀️</span>
@@ -388,7 +388,7 @@ export default function ManagerExpenses() {
 
                     {/* Dinner Card */}
                     {dateGroup.dinner.length > 0 && (
-                      <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.03)', border: 'rgba(139,92,246,0.18)' }}>
+                      <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(139,92,246,0.18)' }}>
                         {/* Card header */}
                         <div className="flex items-center gap-1.5 px-3 py-2" style={{ background: 'rgba(139,92,246,0.08)', borderBottom: '1px solid rgba(139,92,246,0.18)' }}>
                           <span className="text-sm">🌙</span>

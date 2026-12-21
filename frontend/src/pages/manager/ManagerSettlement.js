@@ -10,11 +10,11 @@ const CUR_YEAR  = now.getFullYear();
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 const glass = {
-  background: 'rgba(255,255,255,0.04)',
-  backdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
-  WebkitBackdropFilter: 'blur(2px) saturate(1.6) brightness(1.1)',
-  border: '1px solid rgba(255,255,255,0.35)',
-  boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 1px rgba(255,255,255,0.2), inset 0 0 18px rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.45)',
+  background: 'rgba(255,255,255,0.06)',
+  backdropFilter: 'blur(20px) saturate(1.4)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.4)',
 };
 
 function buildMonthOptions() {
