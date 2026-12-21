@@ -26,11 +26,24 @@ const glass = {
 };
 
 const modalGlass = {
-  background: 'rgba(10,15,30,0.92)',
-  backdropFilter: 'blur(48px)',
-  WebkitBackdropFilter: 'blur(48px)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  boxShadow: '0 24px 64px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08)',
+  background: 'rgba(255,255,255,0.07)',
+  backdropFilter: 'blur(40px) saturate(1.4)',
+  WebkitBackdropFilter: 'blur(40px) saturate(1.4)',
+  border: '1px solid rgba(255,255,255,0.16)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 24px 64px rgba(0,0,0,0.55)',
+};
+
+const inputStyle = {
+  background: 'rgba(255,255,255,0.08)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(255,255,255,0.14)',
+  color: '#fff',
+  borderRadius: '12px',
+  padding: '10px 14px',
+  fontSize: '13px',
+  width: '100%',
+  outline: 'none',
 };
 
 function StatusBadge({ status, onClick }) {
@@ -215,8 +228,8 @@ export default function ManagerExpenses() {
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-1.5 text-xs font-semibold text-white px-3 py-2 rounded-xl active:scale-95 flex-shrink-0"
-          style={{ background: 'linear-gradient(135deg,#10b981,#059669)', WebkitTapHighlightColor: 'transparent', transition: 'transform 0.1s', boxShadow: '0 4px 14px rgba(16,185,129,0.30)' }}
+          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl active:scale-95 flex-shrink-0"
+          style={{ background: 'rgba(16,185,129,0.15)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', border: '1px solid rgba(16,185,129,0.35)', color: '#34d399', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 14px rgba(0,0,0,0.3)', WebkitTapHighlightColor: 'transparent', transition: 'transform 0.1s' }}
         >
           <Plus size={13} /> Add
         </button>
@@ -474,7 +487,7 @@ export default function ManagerExpenses() {
               {/* Period info banner */}
               {rangeStart && rangeEnd && (
                 <div className="rounded-xl px-3 py-2 flex items-center gap-2"
-                  style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.20)' }}>
+                  style={{ background: 'rgba(16,185,129,0.10)', border: '1px solid rgba(16,185,129,0.22)' }}>
                   <span className="text-green-400 text-xs">📅</span>
                   <p className="text-green-300 text-xs font-medium">
                     Period: {new Date(rangeStart+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})} → {new Date(rangeEnd+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
@@ -484,31 +497,32 @@ export default function ManagerExpenses() {
               {tab === 'grocery' ? (
                 <>
                   <div>
-                    <label className="label text-xs">Item Name</label>
-                    <input className="input" placeholder="e.g. Rice, Tomato, Oil…" value={form.item} onChange={e => f({ item: e.target.value })} required />
+                    <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Item Name</label>
+                    <input style={inputStyle} placeholder="e.g. Rice, Tomato, Oil…" value={form.item} onChange={e => f({ item: e.target.value })} required />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="label text-xs">Total Price (₹)</label>
-                      <input className="input" type="number" step="0.01" min="0" placeholder="0.00" value={form.unitPrice} onChange={e => f({ unitPrice: e.target.value })} required />
+                      <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Total Price (₹)</label>
+                      <input style={inputStyle} type="number" step="0.01" min="0" placeholder="0.00" value={form.unitPrice} onChange={e => f({ unitPrice: e.target.value })} required />
                     </div>
                     <div>
-                      <label className="label text-xs">Date</label>
-                      <input className="input" type="date" value={form.date}
+                      <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Date</label>
+                      <input style={{ ...inputStyle, colorScheme: 'dark' }} type="date" value={form.date}
                         min={rangeStart || undefined} max={rangeEnd || undefined}
                         onChange={e => f({ date: e.target.value })} required />
                     </div>
                   </div>
                   <div>
-                    <label className="label text-xs mb-2">Meal</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.50)' }}>Meal</label>
                     <div className="grid grid-cols-2 gap-2">
                       {['Lunch','Dinner'].map(m => (
                         <button key={m} type="button" onClick={() => f({ meal: m })}
                           className="py-2.5 rounded-xl text-xs font-bold transition-all"
                           style={{
-                            background: form.meal===m ? (m==='Lunch'?'rgba(251,191,36,0.15)':'rgba(139,92,246,0.15)') : 'rgba(255,255,255,0.04)',
-                            border: form.meal===m ? (m==='Lunch'?'1px solid rgba(251,191,36,0.4)':'1px solid rgba(139,92,246,0.4)') : '1px solid rgba(255,255,255,0.08)',
-                            color: form.meal===m ? (m==='Lunch'?'#fbbf24':'#a78bfa') : '#64748b',
+                            background: form.meal===m ? (m==='Lunch'?'rgba(251,191,36,0.18)':'rgba(139,92,246,0.18)') : 'rgba(255,255,255,0.06)',
+                            backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+                            border: form.meal===m ? (m==='Lunch'?'1px solid rgba(251,191,36,0.45)':'1px solid rgba(139,92,246,0.45)') : '1px solid rgba(255,255,255,0.10)',
+                            color: form.meal===m ? (m==='Lunch'?'#fbbf24':'#a78bfa') : 'rgba(255,255,255,0.40)',
                             WebkitTapHighlightColor: 'transparent',
                           }}
                         >
@@ -518,64 +532,66 @@ export default function ManagerExpenses() {
                     </div>
                   </div>
                   <div>
-                    <label className="label text-xs">Buyer <span className="text-slate-600">(optional)</span></label>
-                    <input className="input" placeholder="Who bought?" value={form.buyerName} onChange={e => f({ buyerName: e.target.value })} />
+                    <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Buyer <span className="normal-case font-normal" style={{ color: 'rgba(255,255,255,0.25)' }}>(optional)</span></label>
+                    <input style={inputStyle} placeholder="Who bought?" value={form.buyerName} onChange={e => f({ buyerName: e.target.value })} />
                   </div>
                 </>
               ) : (
                 <>
                   <div>
-                    <label className="label text-xs mb-2">Category</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.50)' }}>Category</label>
                     <div className="grid grid-cols-3 gap-2">
                       {OTHER_CATS.map(cat => (
                         <button key={cat.id} type="button" onClick={() => f({ categoryName: cat.id })}
                           className="flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all"
                           style={{
-                            background: form.categoryName === cat.id ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.04)',
-                            border: form.categoryName === cat.id ? '1px solid rgba(16,185,129,0.40)' : '1px solid rgba(255,255,255,0.08)',
+                            background: form.categoryName === cat.id ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.06)',
+                            backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+                            border: form.categoryName === cat.id ? '1px solid rgba(16,185,129,0.45)' : '1px solid rgba(255,255,255,0.10)',
                             WebkitTapHighlightColor: 'transparent',
                           }}
                         >
                           <span className="text-xl">{cat.emoji}</span>
-                          <span className="text-[10px] font-semibold" style={{ color: form.categoryName === cat.id ? '#34d399' : '#64748b' }}>{cat.label}</span>
+                          <span className="text-[10px] font-semibold" style={{ color: form.categoryName === cat.id ? '#34d399' : 'rgba(255,255,255,0.40)' }}>{cat.label}</span>
                         </button>
                       ))}
                     </div>
                   </div>
                   <div>
-                    <label className="label text-xs">Description <span className="text-slate-600">(optional)</span></label>
-                    <input className="input" placeholder="e.g. 14kg refill…" value={form.description} onChange={e => f({ description: e.target.value })} />
+                    <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Description <span className="normal-case font-normal" style={{ color: 'rgba(255,255,255,0.25)' }}>(optional)</span></label>
+                    <input style={inputStyle} placeholder="e.g. 14kg refill…" value={form.description} onChange={e => f({ description: e.target.value })} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="label text-xs">Amount (₹)</label>
-                      <input className="input" type="number" step="0.01" min="0" placeholder="0.00" value={form.amount} onChange={e => f({ amount: e.target.value })} required />
+                      <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Amount (₹)</label>
+                      <input style={inputStyle} type="number" step="0.01" min="0" placeholder="0.00" value={form.amount} onChange={e => f({ amount: e.target.value })} required />
                     </div>
                     <div>
-                      <label className="label text-xs">Date</label>
-                      <input className="input" type="date" value={form.date}
+                      <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Date</label>
+                      <input style={{ ...inputStyle, colorScheme: 'dark' }} type="date" value={form.date}
                         min={rangeStart || undefined} max={rangeEnd || undefined}
                         onChange={e => f({ date: e.target.value })} required />
                     </div>
                     <div>
-                      <label className="label text-xs">Paid By <span className="text-slate-600">(optional)</span></label>
-                      <input className="input" placeholder="Name…" value={form.paidBy} onChange={e => f({ paidBy: e.target.value })} />
+                      <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Paid By <span className="normal-case font-normal" style={{ color: 'rgba(255,255,255,0.25)' }}>(optional)</span></label>
+                      <input style={inputStyle} placeholder="Name…" value={form.paidBy} onChange={e => f({ paidBy: e.target.value })} />
                     </div>
                     <div>
-                      <label className="label text-xs">Note <span className="text-slate-600">(optional)</span></label>
-                      <input className="input" placeholder="Any note…" value={form.note} onChange={e => f({ note: e.target.value })} />
+                      <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: 'rgba(255,255,255,0.50)' }}>Note <span className="normal-case font-normal" style={{ color: 'rgba(255,255,255,0.25)' }}>(optional)</span></label>
+                      <input style={inputStyle} placeholder="Any note…" value={form.note} onChange={e => f({ note: e.target.value })} />
                     </div>
                   </div>
                   <div>
-                    <label className="label text-xs mb-2">Payment Status</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.50)' }}>Payment Status</label>
                     <div className="grid grid-cols-2 gap-2">
                       {['Due','Paid'].map(s => (
                         <button key={s} type="button" onClick={() => f({ status: s })}
                           className="py-2.5 rounded-xl text-xs font-bold transition-all"
                           style={{
-                            background: form.status === s ? (s === 'Paid' ? 'rgba(52,211,153,0.15)' : 'rgba(248,113,113,0.15)') : 'rgba(255,255,255,0.04)',
-                            border: form.status === s ? (s === 'Paid' ? '1px solid rgba(52,211,153,0.40)' : '1px solid rgba(248,113,113,0.40)') : '1px solid rgba(255,255,255,0.08)',
-                            color: form.status === s ? (s === 'Paid' ? '#34d399' : '#f87171') : '#64748b',
+                            background: form.status === s ? (s === 'Paid' ? 'rgba(52,211,153,0.18)' : 'rgba(248,113,113,0.18)') : 'rgba(255,255,255,0.06)',
+                            backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+                            border: form.status === s ? (s === 'Paid' ? '1px solid rgba(52,211,153,0.45)' : '1px solid rgba(248,113,113,0.45)') : '1px solid rgba(255,255,255,0.10)',
+                            color: form.status === s ? (s === 'Paid' ? '#34d399' : '#f87171') : 'rgba(255,255,255,0.40)',
                             WebkitTapHighlightColor: 'transparent',
                           }}
                         >
@@ -588,8 +604,14 @@ export default function ManagerExpenses() {
               )}
 
               <div className="flex gap-3 pt-1">
-                <button type="button" onClick={() => setModal(false)} className="btn-secondary flex-1 text-sm">Cancel</button>
-                <button type="submit" className="btn-primary flex-1 text-sm" disabled={loading}>
+                <button type="button" onClick={() => setModal(false)}
+                  className="flex-1 py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform"
+                  style={{ background: 'rgba(255,255,255,0.07)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.60)' }}>
+                  Cancel
+                </button>
+                <button type="submit" disabled={loading}
+                  className="flex-1 py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform"
+                  style={{ background: 'rgba(16,185,129,0.18)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(16,185,129,0.40)', color: '#34d399', opacity: loading ? 0.7 : 1 }}>
                   {loading ? 'Saving…' : editId ? 'Update' : 'Add'}
                 </button>
               </div>
