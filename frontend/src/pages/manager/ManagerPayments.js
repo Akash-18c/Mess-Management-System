@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, Trash2, X, Pencil, ChevronDown, ChevronUp, Banknote, Smartphone, Building2 } from 'lucide-react';
+import GlassSelect from '../../components/GlassSelect';
 import api from '../../api';
 import useActivePeriod from '../../hooks/useActivePeriod';
 
@@ -366,12 +367,23 @@ export default function ManagerPayments() {
               {/* Member */}
               <div>
                 <label className="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1.5 block">Member</label>
-                <div className="glass-select-wrap">
-                  <select className="glass-select" value={form.memberId} onChange={e => f({ memberId: e.target.value })} required>
-                    <option value="">Select member…</option>
-                    {members.map(m => <option key={m._id} value={m._id}>{rn(m.name)}</option>)}
-                  </select>
-                </div>
+                <GlassSelect
+                  value={form.memberId}
+                  onChange={v => f({ memberId: v })}
+                  placeholder="Select member…"
+                  accent="#34d399"
+                  options={members.map((m, i) => ({
+                    value: m._id,
+                    label: rn(m.name),
+                    sub: m.room ? `Room ${m.room}` : undefined,
+                    icon: (
+                      <span className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                        style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length][0], color: AVATAR_COLORS[i % AVATAR_COLORS.length][1] }}>
+                        {rn(m.name)?.[0]?.toUpperCase()}
+                      </span>
+                    ),
+                  }))}
+                />
               </div>
 
               {/* Payment Method */}

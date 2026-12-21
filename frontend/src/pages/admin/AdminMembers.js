@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, Pencil, UserCheck, UserX, Trash2, X, ShieldCheck, Sparkles, KeyRound, Eye, EyeOff, Lock, CheckCircle, XCircle, Bell, LogOut } from 'lucide-react';
+import GlassSelect from '../../components/GlassSelect';
 import api from '../../api';
 
 const EMPTY = { name: '', email: '', password: '', phone: '', room: '', joinDate: '', role: 'member' };
@@ -406,13 +407,16 @@ export default function AdminMembers() {
                 </div>
                 <div>
                   <label className="label text-xs flex items-center gap-1"><ShieldCheck size={12} />Role</label>
-                  <div className="glass-select-wrap">
-                    <select className="glass-select" value={form.role} onChange={e => setForm({...form, role: e.target.value})}>
-                      <option value="member">Member</option>
-                      <option value="manager">Manager</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </div>
+                  <GlassSelect
+                    value={form.role}
+                    onChange={v => setForm({...form, role: v})}
+                    accent="#2dd4bf"
+                    options={[
+                      { value: 'member',  label: 'Member',  icon: '👤' },
+                      { value: 'manager', label: 'Manager', icon: '⭐' },
+                      { value: 'admin',   label: 'Admin',   icon: '🔴' },
+                    ]}
+                  />
                 </div>
               </div>
 

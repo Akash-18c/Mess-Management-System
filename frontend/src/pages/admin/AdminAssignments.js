@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Trash2, X, Pencil, UserCog, Sparkles, ChevronDown, Check, Calendar, Calculator } from 'lucide-react';
+import { Plus, Trash2, X, Pencil, UserCog, Sparkles, Calendar, Calculator } from 'lucide-react';
+import GlassSelect from '../../components/GlassSelect';
 import api from '../../api';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -21,108 +22,6 @@ const modalGlass = {
   border: '1px solid rgba(255,255,255,0.12)',
   boxShadow: '0 24px 64px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.08)',
 };
-
-/* ── Custom Dropdown ── */
-function CustomSelect({ value, onChange, options, placeholder = '— Select —', accent = '#2dd4bf' }) {
-  const [open, setOpen] = useState(false);
-  const [dropStyle, setDropStyle] = useState({});
-  const ref = useRef(null);
-  const listRef = useRef(null);
-
-  useEffect(() => {
-    const h = e => {
-      if (ref.current && !ref.current.contains(e.target) &&
-          listRef.current && !listRef.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener('mousedown', h);
-    document.addEventListener('touchstart', h);
-    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h); };
-  }, []);
-
-  const toggle = () => {
-    if (!open && ref.current) {
-      const rect = ref.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const openUp = spaceBelow < 240;
-      setDropStyle({
-        position: 'fixed',
-        left: rect.left,
-        width: rect.width,
-        zIndex: 9999,
-        ...(openUp
-          ? { bottom: window.innerHeight - rect.top + 4 }
-          : { top: rect.bottom + 4 }),
-      });
-    }
-    setOpen(o => !o);
-  };
-
-  const selected = options.find(o => o.value === value);
-
-  return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={toggle}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm"
-        style={{
-          background: 'rgba(255,255,255,0.06)',
-          border: open ? `1px solid ${accent}80` : '1px solid rgba(255,255,255,0.12)',
-          boxShadow: open ? `0 0 0 3px ${accent}18` : 'none',
-          color: selected ? '#fff' : '#64748b',
-          transition: 'all 0.15s',
-          WebkitTapHighlightColor: 'transparent',
-        }}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          {selected?.icon && <span className="flex-shrink-0">{selected.icon}</span>}
-          <span className="truncate text-left">{selected ? selected.label : placeholder}</span>
-        </div>
-        <ChevronDown size={14} className="flex-shrink-0 transition-transform duration-200"
-          style={{ color: '#64748b', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-      </button>
-
-      {open && (
-        <div ref={listRef} style={{
-          ...dropStyle,
-          background: 'rgba(8,14,28,0.99)',
-          border: `1px solid ${accent}40`,
-          borderRadius: '14px',
-          overflow: 'hidden',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.85)',
-          backdropFilter: 'blur(48px)',
-          WebkitBackdropFilter: 'blur(48px)',
-        }}>
-          <div className="overflow-y-auto" style={{ maxHeight: '220px', scrollbarWidth: 'thin' }}>
-            {options.map(opt => {
-              const isSel = opt.value === value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => { onChange(opt.value); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm"
-                  style={{
-                    background: isSel ? `${accent}18` : 'transparent',
-                    borderLeft: isSel ? `2px solid ${accent}` : '2px solid transparent',
-                    borderBottom: '1px solid rgba(255,255,255,0.04)',
-                    color: isSel ? accent : '#cbd5e1',
-                    WebkitTapHighlightColor: 'transparent',
-                    textAlign: 'left',
-                  }}
-                >
-                  {opt.icon && <span className="flex-shrink-0">{opt.icon}</span>}
-                  <span className="flex-1 truncate">{opt.label}</span>
-                  {isSel && <Check size={12} style={{ color: accent, flexShrink: 0 }} />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function AdminAssignments() {
   const [assignments, setAssignments] = useState([]);
@@ -416,7 +315,7 @@ export default function AdminAssignments() {
                       No open periods — create one in Month Control first
                     </div>
                   ) : (
-                    <CustomSelect
+                    <GlassSelect
                       value={form.periodKey}
                       onChange={v => setForm({ ...form, periodKey: v })}
                       options={periodOpts}
@@ -453,7 +352,7 @@ export default function AdminAssignments() {
                     No active members available
                   </div>
                 ) : (
-                  <CustomSelect
+                  <GlassSelect
                     value={form.managerId}
                     onChange={v => setForm({ ...form, managerId: v })}
                     options={memberOpts}
