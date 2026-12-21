@@ -91,25 +91,10 @@ export default function MobileHeader({ dashPath, accentColor, roleBadgeClass, ro
             WebkitTapHighlightColor: 'transparent',
           }}
         >
-          <div style={{ position: 'relative', flexShrink: 0 }}>
-            {/* Outer glow ring */}
-            <div style={{
-              position: 'absolute', inset: -8, borderRadius: '50%',
-              background: `radial-gradient(circle, ${accentColor}55 0%, transparent 70%)`,
-              filter: 'blur(10px)', pointerEvents: 'none',
-            }} />
-            {/* Inner ring */}
-            <div style={{
-              position: 'absolute', inset: -2, borderRadius: '50%',
-              border: `1px solid ${accentColor}33`,
-              pointerEvents: 'none',
-            }} />
+          <div style={{ flexShrink: 0 }}>
             <img
               src="/messy-logo.png" alt="logo"
-              style={{
-                width: 38, height: 38, objectFit: 'contain', position: 'relative',
-                filter: `drop-shadow(0 0 12px ${accentColor}cc) drop-shadow(0 0 4px ${accentColor}77)`,
-              }}
+              style={{ width: 38, height: 38, objectFit: 'contain' }}
             />
           </div>
 
